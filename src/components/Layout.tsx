@@ -1,5 +1,5 @@
-import { Layout as AntLayout, Menu, Dropdown, Avatar, Badge } from 'antd';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Layout as AntLayout, Menu, Dropdown, Avatar, Badge } from "antd";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   BookOpen,
   History,
@@ -7,10 +7,10 @@ import {
   BarChart3,
   LogOut,
   User,
-  Bell
-} from 'lucide-react';
-import { useStore } from '../store/useStore';
-import { PLAN_STATUS_NAMES, PLAN_STATUS_COLORS } from '../../shared/types';
+  Bell,
+} from "lucide-react";
+import { useStore } from "../store/useStore";
+import { PLAN_STATUS_NAMES, PLAN_STATUS_COLORS } from "../../shared/types";
 
 const { Header, Content, Sider } = AntLayout;
 
@@ -24,55 +24,61 @@ export default function Layout({ children }: LayoutProps) {
   const { currentUser, logout, plans } = useStore();
 
   const menuItems = [
-    currentUser?.role === 'student' && {
-      key: '/student/planner',
+    currentUser?.role === "student" && {
+      key: "/student/planner",
       icon: <BookOpen size={18} />,
-      label: '学业规划',
-      onClick: () => navigate('/student/planner')
+      label: "学业规划",
+      onClick: () => navigate("/student/planner"),
     },
-    currentUser?.role === 'student' && {
-      key: '/student/history',
+    currentUser?.role === "student" && {
+      key: "/student/history",
       icon: <History size={18} />,
-      label: '历史方案',
-      onClick: () => navigate('/student/history')
+      label: "历史方案",
+      onClick: () => navigate("/student/history"),
     },
-    (currentUser?.role === 'advisor' || currentUser?.role === 'admin') && {
-      key: '/advisor/review',
+    (currentUser?.role === "advisor" || currentUser?.role === "admin") && {
+      key: "/advisor/review",
       icon: <FileCheck size={18} />,
-      label: '方案审核',
-      onClick: () => navigate('/advisor/review')
+      label: "方案审核",
+      onClick: () => navigate("/advisor/review"),
     },
-    currentUser?.role === 'admin' && {
-      key: '/admin/statistics',
+    (currentUser?.role === "admin" || currentUser?.role === "advisor") && {
+      key: "/admin/statistics",
       icon: <BarChart3 size={18} />,
-      label: '统计分析',
-      onClick: () => navigate('/admin/statistics')
-    }
+      label: "统计分析",
+      onClick: () => navigate("/admin/statistics"),
+    },
   ].filter(Boolean);
 
-  const pendingCount = plans.filter(p => p.status === 'pending').length;
-  const needsRevisionCount = currentUser?.role === 'student'
-    ? plans.filter(p => p.studentId === currentUser.id && p.status === 'needs_revision').length
-    : 0;
+  const pendingCount = plans.filter((p) => p.status === "pending").length;
+  const needsRevisionCount =
+    currentUser?.role === "student"
+      ? plans.filter(
+          (p) =>
+            p.studentId === currentUser.id && p.status === "needs_revision",
+        ).length
+      : 0;
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login");
+  };
 
   const userMenuItems = [
     {
-      key: 'profile',
+      key: "profile",
       icon: <User size={16} />,
-      label: '个人信息'
+      label: "个人信息",
     },
     {
-      type: 'divider' as const,
+      type: "divider" as const,
     },
     {
-      key: 'logout',
+      key: "logout",
       icon: <LogOut size={16} />,
-      label: '退出登录',
-      onClick: () => {
-        logout();
-        navigate('/login');
-      }
-    }
+      label: "退出登录",
+      onClick: handleLogout,
+    },
   ];
 
   return (
@@ -103,8 +109,12 @@ export default function Layout({ children }: LayoutProps) {
                 {currentUser?.name?.charAt(0)}
               </Avatar>
               <div className="hidden sm:block">
-                <p className="text-sm font-medium text-gray-800 m-0">{currentUser?.name}</p>
-                <p className="text-xs text-gray-500 m-0">{currentUser?.department}</p>
+                <p className="text-sm font-medium text-gray-800 m-0">
+                  {currentUser?.name}
+                </p>
+                <p className="text-xs text-gray-500 m-0">
+                  {currentUser?.department}
+                </p>
               </div>
             </div>
           </Dropdown>
@@ -122,14 +132,12 @@ export default function Layout({ children }: LayoutProps) {
             selectedKeys={[location.pathname]}
             items={menuItems as any}
             className="border-none mt-4"
-            style={{ height: '100%' }}
+            style={{ height: "100%" }}
           />
         </Sider>
 
         <Content className="p-6 overflow-auto">
-          <div className="max-w-7xl mx-auto">
-            {children}
-          </div>
+          <div className="max-w-7xl mx-auto">{children}</div>
         </Content>
       </AntLayout>
     </AntLayout>

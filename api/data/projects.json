@@ -1,0 +1,295 @@
+[
+  {
+    "id": "P1",
+    "type": "double_degree",
+    "name": "金融学双学位",
+    "department": "经济学院",
+    "totalCredits": 60,
+    "enrolledCount": 156,
+    "description": "培养具有计算机背景的复合型金融人才，掌握经济金融理论与量化分析能力",
+    "conflictingCourses": [
+      "C7",
+      "C9"
+    ],
+    "requiredCourses": [
+      {
+        "id": "C7",
+        "code": "FIN101",
+        "name": "微观经济学",
+        "credits": 4,
+        "semester": 5,
+        "dayOfWeek": 1,
+        "timeSlot": "08:00-09:40",
+        "department": "经济学院"
+      },
+      {
+        "id": "C8",
+        "code": "FIN102",
+        "name": "宏观经济学",
+        "credits": 4,
+        "semester": 5,
+        "dayOfWeek": 3,
+        "timeSlot": "10:00-11:40",
+        "department": "经济学院"
+      },
+      {
+        "id": "C9",
+        "code": "FIN201",
+        "name": "货币银行学",
+        "credits": 3,
+        "semester": 5,
+        "dayOfWeek": 2,
+        "timeSlot": "14:00-15:40",
+        "department": "经济学院"
+      },
+      {
+        "id": "C14",
+        "code": "FIN202",
+        "name": "金融工程",
+        "credits": 4,
+        "semester": 6,
+        "dayOfWeek": 1,
+        "timeSlot": "10:00-11:40",
+        "department": "经济学院"
+      },
+      {
+        "id": "C15",
+        "code": "FIN301",
+        "name": "投资学",
+        "credits": 3,
+        "semester": 6,
+        "dayOfWeek": 3,
+        "timeSlot": "14:00-15:40",
+        "department": "经济学院"
+      }
+    ],
+    "electiveCourses": []
+  },
+  {
+    "id": "P2",
+    "type": "double_degree",
+    "name": "法学双学位",
+    "department": "法学院",
+    "totalCredits": 55,
+    "enrolledCount": 89,
+    "description": "培养懂技术懂法律的复合型人才，适合从事知识产权、科技法务等领域",
+    "conflictingCourses": [],
+    "requiredCourses": [
+      {
+        "id": "L101",
+        "code": "LAW101",
+        "name": "法理学",
+        "credits": 3,
+        "semester": 5,
+        "dayOfWeek": 1,
+        "timeSlot": "14:00-15:40",
+        "department": "法学院"
+      },
+      {
+        "id": "L102",
+        "code": "LAW102",
+        "name": "民法总论",
+        "credits": 4,
+        "semester": 5,
+        "dayOfWeek": 4,
+        "timeSlot": "08:00-09:40",
+        "department": "法学院"
+      },
+      {
+        "id": "L201",
+        "code": "LAW201",
+        "name": "知识产权法",
+        "credits": 3,
+        "semester": 6,
+        "dayOfWeek": 2,
+        "timeSlot": "14:00-15:40",
+        "department": "法学院"
+      }
+    ],
+    "electiveCourses": []
+  },
+  {
+    "id": "P3",
+    "type": "minor",
+    "name": "人工智能辅修",
+    "department": "人工智能学院",
+    "totalCredits": 30,
+    "enrolledCount": 234,
+    "description": "掌握AI核心技术，包括机器学习、深度学习、计算机视觉等方向",
+    "conflictingCourses": [
+      "C11"
+    ],
+    "requiredCourses": [
+      {
+        "id": "C10",
+        "code": "AI101",
+        "name": "机器学习基础",
+        "credits": 4,
+        "semester": 5,
+        "dayOfWeek": 2,
+        "timeSlot": "08:00-09:40",
+        "department": "人工智能学院"
+      },
+      {
+        "id": "C11",
+        "code": "AI102",
+        "name": "深度学习",
+        "credits": 4,
+        "semester": 5,
+        "dayOfWeek": 4,
+        "timeSlot": "14:00-15:40",
+        "department": "人工智能学院"
+      },
+      {
+        "id": "C16",
+        "code": "AI201",
+        "name": "计算机视觉",
+        "credits": 4,
+        "semester": 6,
+        "dayOfWeek": 2,
+        "timeSlot": "10:00-11:40",
+        "department": "人工智能学院"
+      },
+      {
+        "id": "C17",
+        "code": "AI202",
+        "name": "自然语言处理",
+        "credits": 4,
+        "semester": 6,
+        "dayOfWeek": 4,
+        "timeSlot": "10:00-11:40",
+        "department": "人工智能学院"
+      }
+    ],
+    "electiveCourses": []
+  },
+  {
+    "id": "P4",
+    "type": "minor",
+    "name": "数字媒体辅修",
+    "department": "设计学院",
+    "totalCredits": 28,
+    "enrolledCount": 167,
+    "description": "培养界面设计、交互设计、数字内容创作能力",
+    "conflictingCourses": [],
+    "requiredCourses": [
+      {
+        "id": "DM101",
+        "code": "DM101",
+        "name": "设计思维",
+        "credits": 2,
+        "semester": 5,
+        "dayOfWeek": 3,
+        "timeSlot": "14:00-15:40",
+        "department": "设计学院"
+      },
+      {
+        "id": "DM102",
+        "code": "DM102",
+        "name": "视觉设计基础",
+        "credits": 3,
+        "semester": 5,
+        "dayOfWeek": 6,
+        "timeSlot": "14:00-15:40",
+        "department": "设计学院"
+      },
+      {
+        "id": "DM201",
+        "code": "DM201",
+        "name": "交互设计",
+        "credits": 3,
+        "semester": 6,
+        "dayOfWeek": 1,
+        "timeSlot": "10:00-11:40",
+        "department": "设计学院"
+      }
+    ],
+    "electiveCourses": []
+  },
+  {
+    "id": "P5",
+    "type": "micro_major",
+    "name": "创新创业微专业",
+    "department": "创业学院",
+    "totalCredits": 18,
+    "enrolledCount": 412,
+    "description": "提升创新思维与创业实践能力，学习商业模型、融资、团队管理",
+    "conflictingCourses": [],
+    "requiredCourses": [
+      {
+        "id": "C12",
+        "code": "ENT101",
+        "name": "创新思维与方法",
+        "credits": 2,
+        "semester": 5,
+        "dayOfWeek": 5,
+        "timeSlot": "14:00-15:40",
+        "department": "创业学院"
+      },
+      {
+        "id": "C13",
+        "code": "ENT102",
+        "name": "商业模式设计",
+        "credits": 2,
+        "semester": 5,
+        "dayOfWeek": 6,
+        "timeSlot": "08:00-09:40",
+        "department": "创业学院"
+      },
+      {
+        "id": "C18",
+        "code": "ENT201",
+        "name": "创业融资与资本",
+        "credits": 2,
+        "semester": 6,
+        "dayOfWeek": 5,
+        "timeSlot": "10:00-11:40",
+        "department": "创业学院"
+      }
+    ],
+    "electiveCourses": []
+  },
+  {
+    "id": "P6",
+    "type": "micro_major",
+    "name": "数据分析微专业",
+    "department": "统计学院",
+    "totalCredits": 16,
+    "enrolledCount": 289,
+    "description": "掌握数据采集、清洗、分析、可视化全流程技能",
+    "conflictingCourses": [],
+    "requiredCourses": [
+      {
+        "id": "DA101",
+        "code": "DA101",
+        "name": "数据分析基础",
+        "credits": 2,
+        "semester": 5,
+        "dayOfWeek": 4,
+        "timeSlot": "10:00-11:40",
+        "department": "统计学院"
+      },
+      {
+        "id": "DA102",
+        "code": "DA102",
+        "name": "数据可视化",
+        "credits": 2,
+        "semester": 5,
+        "dayOfWeek": 5,
+        "timeSlot": "08:00-09:40",
+        "department": "统计学院"
+      },
+      {
+        "id": "DA201",
+        "code": "DA201",
+        "name": "Python数据分析",
+        "credits": 3,
+        "semester": 6,
+        "dayOfWeek": 3,
+        "timeSlot": "08:00-09:40",
+        "department": "统计学院"
+      }
+    ],
+    "electiveCourses": []
+  }
+]

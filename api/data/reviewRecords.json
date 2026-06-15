@@ -1,0 +1,20 @@
+[
+  {
+    "id": "R1",
+    "planId": "PLAN1",
+    "advisorId": "U3",
+    "advisorName": "王教授",
+    "action": "request_revision",
+    "feedback": "第5学期课程安排过满，建议调整。",
+    "createdAt": "2026-01-13T10:00:00Z"
+  },
+  {
+    "id": "R2",
+    "planId": "PLAN1",
+    "advisorId": "U3",
+    "advisorName": "王教授",
+    "action": "approve",
+    "feedback": "调整后方案合理，通过。",
+    "createdAt": "2026-01-15T14:30:00Z"
+  }
+]

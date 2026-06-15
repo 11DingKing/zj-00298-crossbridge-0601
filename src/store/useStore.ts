@@ -1,22 +1,18 @@
-import { create } from 'zustand';
+import { create } from "zustand";
 import type {
   User,
   InterdisciplinaryProject,
   StudentMajorInfo,
   StudentPlan,
   PlanStatus,
-  ConflictReport,
   ReviewRecord,
   StatisticsData,
-  PlanCalculationResponse
-} from '../../shared/types';
-import { sampleMajorInfo, sampleProjects, samplePlans, sampleUsers, sampleReviewRecords, sampleStatistics } from '../data/mockData';
-import { PlanCalculator } from '../utils/planCalculator';
-import { storage, STORAGE_KEYS } from '../utils/storage';
+  PlanCalculationResponse,
+} from "../../shared/types";
+import { api, getToken, removeToken } from "../services/api";
 
 interface AppState {
   currentUser: User | null;
-  users: User[];
   projects: InterdisciplinaryProject[];
   majorInfo: StudentMajorInfo | null;
   plans: StudentPlan[];
@@ -28,24 +24,29 @@ interface AppState {
   isLoading: boolean;
   error: string | null;
 
-  initData: () => void;
+  initData: () => Promise<void>;
   login: (username: string, password: string, role: string) => Promise<boolean>;
-  logout: () => void;
-  toggleProject: (projectId: string) => void;
+  logout: () => Promise<void>;
+  toggleProject: (projectId: string) => Promise<void>;
   clearSelection: () => void;
-  calculatePlan: () => void;
+  calculatePlan: () => Promise<void>;
   saveDraft: () => Promise<string>;
   submitPlan: () => Promise<string>;
-  reviewPlan: (planId: string, action: 'approve' | 'request_revision', feedback: string) => Promise<boolean>;
-  loadPlan: (planId: string) => void;
+  reviewPlan: (
+    planId: string,
+    action: "approve" | "request_revision",
+    feedback: string,
+  ) => Promise<boolean>;
+  loadPlan: (planId: string) => Promise<void>;
+  loadPlans: () => Promise<void>;
   getPlansByStatus: (status?: PlanStatus) => StudentPlan[];
   getPlansByStudent: (studentId: string) => StudentPlan[];
-  loadStatistics: () => void;
+  loadStatistics: () => Promise<void>;
+  setError: (error: string | null) => void;
 }
 
 export const useStore = create<AppState>((set, get) => ({
   currentUser: null,
-  users: sampleUsers,
   projects: [],
   majorInfo: null,
   plans: [],
@@ -57,70 +58,105 @@ export const useStore = create<AppState>((set, get) => ({
   isLoading: false,
   error: null,
 
-  initData: () => {
-    const initialized = storage.get(STORAGE_KEYS.INITIALIZED, false);
-    
-    if (!initialized) {
-      storage.set(STORAGE_KEYS.PROJECTS, sampleProjects);
-      storage.set(STORAGE_KEYS.PLANS, samplePlans);
-      storage.set(STORAGE_KEYS.REVIEW_RECORDS, sampleReviewRecords);
-      storage.set(STORAGE_KEYS.INITIALIZED, true);
+  setError: (error) => set({ error }),
+
+  initData: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const projects = await api.getProjects();
+      set({ projects });
+
+      const token = getToken();
+      if (!token) {
+        set({ isLoading: false });
+        return;
+      }
+
+      try {
+        const user = (await api.getCurrentUser()) as User;
+        set({ currentUser: user });
+
+        if (user.role === "student") {
+          const majorInfo = await api.getMajorInfo();
+          set({ majorInfo });
+        }
+
+        await get().loadPlans();
+      } catch {
+        removeToken();
+      }
+    } catch (error: any) {
+      set({ error: error.message });
+    } finally {
+      set({ isLoading: false });
     }
-    
-    set({
-      projects: storage.get(STORAGE_KEYS.PROJECTS, sampleProjects),
-      plans: storage.get(STORAGE_KEYS.PLANS, samplePlans),
-      reviewRecords: storage.get(STORAGE_KEYS.REVIEW_RECORDS, sampleReviewRecords)
-    });
   },
 
   login: async (username, password, role) => {
     set({ isLoading: true, error: null });
-    
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    const user = sampleUsers.find(u => u.username === username && u.role === role);
-    
-    if (user) {
-      const majorInfo = user.role === 'student' ? { ...sampleMajorInfo, studentId: user.id } : null;
-      
-      set({
-        currentUser: user,
-        majorInfo,
-        isLoading: false
+
+    try {
+      const response = await api.login({
+        username,
+        password,
+        role: role as any,
       });
-      
-      storage.set(STORAGE_KEYS.CURRENT_USER, user);
+      const user = response.userInfo;
+
+      set({ currentUser: user });
+
+      if (user.role === "student") {
+        const majorInfo = await api.getMajorInfo();
+        set({ majorInfo });
+      }
+
+      await get().loadPlans();
+
       return true;
+    } catch (error: any) {
+      set({ error: error.message || "用户名或密码错误", isLoading: false });
+      return false;
+    } finally {
+      set({ isLoading: false });
     }
-    
-    set({ error: '用户名或密码错误', isLoading: false });
-    return false;
   },
 
-  logout: () => {
+  logout: async () => {
+    try {
+      await api.logout();
+    } catch {}
+
     set({
       currentUser: null,
       majorInfo: null,
       selectedProjectIds: [],
       currentCalculation: null,
-      currentPlan: null
+      currentPlan: null,
+      plans: [],
+      reviewRecords: [],
+      statistics: null,
     });
-    storage.remove(STORAGE_KEYS.CURRENT_USER);
   },
 
-  toggleProject: (projectId) => {
+  toggleProject: async (projectId) => {
     const { selectedProjectIds, projects, majorInfo } = get();
-    
+
     const newSelected = selectedProjectIds.includes(projectId)
-      ? selectedProjectIds.filter(id => id !== projectId)
+      ? selectedProjectIds.filter((id) => id !== projectId)
       : [...selectedProjectIds, projectId];
-    
+
     set({ selectedProjectIds: newSelected });
-    
+
     if (majorInfo && newSelected.length > 0) {
-      const calculation = PlanCalculator.calculate(newSelected, projects, majorInfo);
-      set({ currentCalculation: calculation });
+      try {
+        const calculation = await api.calculatePlan({
+          projectIds: newSelected,
+          majorInfo,
+        });
+        set({ currentCalculation: calculation });
+      } catch (error: any) {
+        set({ error: error.message });
+      }
     } else {
       set({ currentCalculation: null });
     }
@@ -130,87 +166,48 @@ export const useStore = create<AppState>((set, get) => ({
     set({ selectedProjectIds: [], currentCalculation: null });
   },
 
-  calculatePlan: () => {
-    const { selectedProjectIds, projects, majorInfo } = get();
-    
-    if (!majorInfo) return;
-    
-    const calculation = PlanCalculator.calculate(selectedProjectIds, projects, majorInfo);
-    set({ currentCalculation: calculation });
+  calculatePlan: async () => {
+    const { selectedProjectIds, majorInfo } = get();
+
+    if (!majorInfo || selectedProjectIds.length === 0) {
+      set({ currentCalculation: null });
+      return;
+    }
+
+    set({ isLoading: true });
+    try {
+      const calculation = await api.calculatePlan({
+        projectIds: selectedProjectIds,
+        majorInfo,
+      });
+      set({ currentCalculation: calculation });
+    } catch (error: any) {
+      set({ error: error.message });
+    } finally {
+      set({ isLoading: false });
+    }
   },
 
   saveDraft: async () => {
-    const { selectedProjectIds, projects, majorInfo, currentUser, currentCalculation, plans } = get();
-    
-    if (!currentUser || !majorInfo || !currentCalculation) {
-      throw new Error('请先选择项目并计算');
-    }
-    
-    await new Promise(resolve => setTimeout(resolve, 300));
-    
-    const planId = `PLAN_${Date.now()}`;
-    const now = new Date().toISOString();
-    
-    const newPlan: StudentPlan = {
-      id: planId,
-      studentId: currentUser.id,
-      studentName: currentUser.name,
+    const {
+      selectedProjectIds,
       majorInfo,
-      selectedProjects: selectedProjectIds,
-      totalCredits: currentCalculation.totalCredits,
-      estimatedSemesterCredits: currentCalculation.estimatedSemesterCredits,
-      detectedConflicts: currentCalculation.conflicts,
-      status: 'draft',
-      createdAt: now,
-      updatedAt: now,
-      version: 1
-    };
-    
-    const updatedPlans = [...plans, newPlan];
-    set({ plans: updatedPlans, currentPlan: newPlan });
-    storage.set(STORAGE_KEYS.PLANS, updatedPlans);
-    
-    return planId;
-  },
+      currentUser,
+      currentCalculation,
+      currentPlan,
+    } = get();
 
-  submitPlan: async () => {
-    const { selectedProjectIds, projects, majorInfo, currentUser, currentCalculation, plans, currentPlan } = get();
-    
     if (!currentUser || !majorInfo || !currentCalculation) {
-      throw new Error('请先选择项目并计算');
+      throw new Error("请先选择项目并计算");
     }
-    
-    if (currentCalculation.conflicts.creditOverload.length > 0) {
-      throw new Error('存在学期学分超载，请调整后再提交');
-    }
-    
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    const now = new Date().toISOString();
-    let updatedPlans: StudentPlan[];
-    let planId: string;
-    
-    if (currentPlan) {
-      planId = currentPlan.id;
-      updatedPlans = plans.map(p => 
-        p.id === planId
-          ? {
-              ...p,
-              selectedProjects: selectedProjectIds,
-              totalCredits: currentCalculation.totalCredits,
-              estimatedSemesterCredits: currentCalculation.estimatedSemesterCredits,
-              detectedConflicts: currentCalculation.conflicts,
-              status: 'pending' as PlanStatus,
-              updatedAt: now,
-              submittedAt: now,
-              version: p.version + 1
-            }
-          : p
-      );
-    } else {
-      planId = `PLAN_${Date.now()}`;
-      const newPlan: StudentPlan = {
-        id: planId,
+
+    set({ isLoading: true });
+
+    try {
+      const now = new Date().toISOString();
+
+      const planData: StudentPlan = {
+        id: currentPlan?.id || `PLAN_${Date.now()}`,
         studentId: currentUser.id,
         studentName: currentUser.name,
         majorInfo,
@@ -218,91 +215,157 @@ export const useStore = create<AppState>((set, get) => ({
         totalCredits: currentCalculation.totalCredits,
         estimatedSemesterCredits: currentCalculation.estimatedSemesterCredits,
         detectedConflicts: currentCalculation.conflicts,
-        status: 'pending',
-        createdAt: now,
+        status: "draft",
+        createdAt: currentPlan?.createdAt || now,
+        updatedAt: now,
+        version: currentPlan?.version || 1,
+      };
+
+      const result = await api.savePlan(planData);
+
+      await get().loadPlans();
+
+      const savedPlan = get().plans.find((p) => p.id === result.planId);
+      if (savedPlan) {
+        set({ currentPlan: savedPlan });
+      }
+
+      return result.planId;
+    } finally {
+      set({ isLoading: false });
+    }
+  },
+
+  submitPlan: async () => {
+    const {
+      selectedProjectIds,
+      majorInfo,
+      currentUser,
+      currentCalculation,
+      currentPlan,
+    } = get();
+
+    if (!currentUser || !majorInfo || !currentCalculation) {
+      throw new Error("请先选择项目并计算");
+    }
+
+    if (currentCalculation.conflicts.creditOverload.length > 0) {
+      throw new Error("存在学期学分超载，请调整后再提交");
+    }
+
+    set({ isLoading: true });
+
+    try {
+      const now = new Date().toISOString();
+
+      const planData: StudentPlan = {
+        id: currentPlan?.id || `PLAN_${Date.now()}`,
+        studentId: currentUser.id,
+        studentName: currentUser.name,
+        majorInfo,
+        selectedProjects: selectedProjectIds,
+        totalCredits: currentCalculation.totalCredits,
+        estimatedSemesterCredits: currentCalculation.estimatedSemesterCredits,
+        detectedConflicts: currentCalculation.conflicts,
+        status: "pending",
+        createdAt: currentPlan?.createdAt || now,
         updatedAt: now,
         submittedAt: now,
-        version: 1
+        version: currentPlan ? currentPlan.version + 1 : 1,
       };
-      updatedPlans = [...plans, newPlan];
+
+      const result = await api.savePlan(planData);
+
+      await get().loadPlans();
+
+      const savedPlan = get().plans.find((p) => p.id === result.planId);
+      if (savedPlan) {
+        set({ currentPlan: savedPlan });
+      }
+
+      return result.planId;
+    } finally {
+      set({ isLoading: false });
     }
-    
-    set({ plans: updatedPlans });
-    storage.set(STORAGE_KEYS.PLANS, updatedPlans);
-    
-    return planId;
   },
 
   reviewPlan: async (planId, action, feedback) => {
-    const { plans, currentUser, reviewRecords } = get();
-    
+    const { currentUser } = get();
+
     if (!currentUser) return false;
-    
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    const now = new Date().toISOString();
-    const newStatus: PlanStatus = action === 'approve' ? 'approved' : 'needs_revision';
-    
-    const updatedPlans = plans.map(p =>
-      p.id === planId
-        ? {
-            ...p,
-            status: newStatus,
-            advisorId: currentUser.id,
-            advisorFeedback: feedback,
-            reviewedAt: now,
-            updatedAt: now
-          }
-        : p
-    );
-    
-    const newReview: ReviewRecord = {
-      id: `REVIEW_${Date.now()}`,
-      planId,
-      advisorId: currentUser.id,
-      advisorName: currentUser.name,
-      action,
-      feedback,
-      createdAt: now
-    };
-    
-    const updatedReviews = [...reviewRecords, newReview];
-    
-    set({ 
-      plans: updatedPlans, 
-      reviewRecords: updatedReviews,
-      currentPlan: updatedPlans.find(p => p.id === planId) || null
-    });
-    
-    storage.set(STORAGE_KEYS.PLANS, updatedPlans);
-    storage.set(STORAGE_KEYS.REVIEW_RECORDS, updatedReviews);
-    
-    return true;
+
+    set({ isLoading: true });
+
+    try {
+      const result = await api.reviewPlan(planId, { action, feedback });
+
+      await get().loadPlans();
+
+      const updatedPlan = get().plans.find((p) => p.id === planId);
+      if (updatedPlan) {
+        set({ currentPlan: updatedPlan });
+      }
+
+      return result.success;
+    } catch (error: any) {
+      set({ error: error.message });
+      return false;
+    } finally {
+      set({ isLoading: false });
+    }
   },
 
-  loadPlan: (planId) => {
-    const { plans } = get();
-    const plan = plans.find(p => p.id === planId);
-    
-    if (plan) {
+  loadPlan: async (planId) => {
+    set({ isLoading: true });
+    try {
+      const plan = await api.getPlan(planId);
       set({
         currentPlan: plan,
-        selectedProjectIds: plan.selectedProjects
+        selectedProjectIds: plan.selectedProjects,
       });
+
+      if (plan.majorInfo && plan.selectedProjects.length > 0) {
+        const calculation = await api.calculatePlan({
+          projectIds: plan.selectedProjects,
+          majorInfo: plan.majorInfo,
+        });
+        set({ currentCalculation: calculation, majorInfo: plan.majorInfo });
+      }
+    } catch (error: any) {
+      set({ error: error.message });
+    } finally {
+      set({ isLoading: false });
+    }
+  },
+
+  loadPlans: async () => {
+    try {
+      const plans = await api.getPlans();
+      set({ plans });
+    } catch (error: any) {
+      set({ error: error.message });
     }
   },
 
   getPlansByStatus: (status) => {
     const { plans } = get();
-    return status ? plans.filter(p => p.status === status) : plans;
+    return status ? plans.filter((p) => p.status === status) : plans;
   },
 
   getPlansByStudent: (studentId) => {
     const { plans } = get();
-    return plans.filter(p => p.studentId === studentId);
+    return plans.filter((p) => p.studentId === studentId);
   },
 
-  loadStatistics: () => {
-    set({ statistics: sampleStatistics });
-  }
+  loadStatistics: async () => {
+    set({ isLoading: true });
+    try {
+      const statistics = await api.getStatistics();
+      set({ statistics });
+    } catch (error: any) {
+      set({ error: error.message });
+    } finally {
+      set({ isLoading: false });
+    }
+  },
 }));
