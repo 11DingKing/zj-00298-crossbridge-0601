@@ -8,6 +8,12 @@ import type {
   ReviewRecord,
   StatisticsData,
   PlanCalculationResponse,
+  RecommendationResponse,
+  RecommendedPlan,
+  StudentPreference,
+  RecommendationStatistics,
+  InterestDirection,
+  ProjectType,
 } from "../../shared/types";
 import { api, getToken, removeToken } from "../services/api";
 
@@ -23,6 +29,12 @@ interface AppState {
   currentPlan: StudentPlan | null;
   isLoading: boolean;
   error: string | null;
+  recommendations: RecommendedPlan[];
+  currentRecommendation: RecommendationResponse | null;
+  studentPreferences: StudentPreference | null;
+  recommendationStatistics: RecommendationStatistics | null;
+  isGeneratingRecommendations: boolean;
+  lastUsedRecommendationId: string | null;
 
   initData: () => Promise<void>;
   login: (username: string, password: string, role: string) => Promise<boolean>;
@@ -43,6 +55,23 @@ interface AppState {
   getPlansByStudent: (studentId: string) => StudentPlan[];
   loadStatistics: () => Promise<void>;
   setError: (error: string | null) => void;
+  generateRecommendations: (
+    preferences: Omit<StudentPreference, "studentId" | "updatedAt">,
+  ) => Promise<void>;
+  loadStudentPreferences: () => Promise<void>;
+  updateStudentPreferences: (
+    preferences: Omit<StudentPreference, "studentId" | "updatedAt">,
+  ) => Promise<boolean>;
+  selectRecommendation: (recommendation: RecommendedPlan) => void;
+  recordAdoption: (
+    recommendationId: string,
+    recommendedProjectIds: string[],
+    finalProjectIds: string[],
+    planId?: string,
+    modificationDetails?: string,
+  ) => Promise<void>;
+  loadRecommendationStatistics: () => Promise<void>;
+  clearRecommendations: () => void;
 }
 
 export const useStore = create<AppState>((set, get) => ({
@@ -57,6 +86,12 @@ export const useStore = create<AppState>((set, get) => ({
   currentPlan: null,
   isLoading: false,
   error: null,
+  recommendations: [],
+  currentRecommendation: null,
+  studentPreferences: null,
+  recommendationStatistics: null,
+  isGeneratingRecommendations: false,
+  lastUsedRecommendationId: null,
 
   setError: (error) => set({ error }),
 
@@ -367,5 +402,101 @@ export const useStore = create<AppState>((set, get) => ({
     } finally {
       set({ isLoading: false });
     }
+  },
+
+  generateRecommendations: async (preferences) => {
+    const { majorInfo } = get();
+    if (!majorInfo) {
+      throw new Error("缺少主修信息");
+    }
+
+    set({ isGeneratingRecommendations: true, error: null });
+    try {
+      const response = await api.generateRecommendations({
+        majorInfo,
+        preferences,
+      });
+      set({
+        recommendations: response.recommendations,
+        currentRecommendation: response,
+      });
+    } catch (error: any) {
+      set({ error: error.message });
+      throw error;
+    } finally {
+      set({ isGeneratingRecommendations: false });
+    }
+  },
+
+  loadStudentPreferences: async () => {
+    try {
+      const preferences = await api.getStudentPreferences();
+      set({ studentPreferences: preferences });
+    } catch (error: any) {
+      set({ error: error.message });
+    }
+  },
+
+  updateStudentPreferences: async (preferences) => {
+    try {
+      const result = await api.updateStudentPreferences(preferences);
+      set({ studentPreferences: result.preferences });
+      return true;
+    } catch (error: any) {
+      set({ error: error.message });
+      return false;
+    }
+  },
+
+  selectRecommendation: async (recommendation) => {
+    const { toggleProject } = get();
+    set({
+      selectedProjectIds: [],
+      lastUsedRecommendationId: recommendation.id,
+    });
+
+    for (const projectId of recommendation.projectIds) {
+      await toggleProject(projectId);
+    }
+  },
+
+  recordAdoption: async (
+    recommendationId,
+    recommendedProjectIds,
+    finalProjectIds,
+    planId,
+    modificationDetails,
+  ) => {
+    try {
+      await api.recordAdoption({
+        recommendationId,
+        recommendedProjectIds,
+        finalProjectIds,
+        planId,
+        modificationDetails,
+      });
+    } catch (error: any) {
+      set({ error: error.message });
+    }
+  },
+
+  loadRecommendationStatistics: async () => {
+    set({ isLoading: true });
+    try {
+      const statistics = await api.getRecommendationStatistics();
+      set({ recommendationStatistics: statistics });
+    } catch (error: any) {
+      set({ error: error.message });
+    } finally {
+      set({ isLoading: false });
+    }
+  },
+
+  clearRecommendations: () => {
+    set({
+      recommendations: [],
+      currentRecommendation: null,
+      lastUsedRecommendationId: null,
+    });
   },
 }));

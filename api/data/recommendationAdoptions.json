@@ -1,0 +1,34 @@
+[
+  {
+    "id": "ADOPT1",
+    "studentId": "U1",
+    "recommendationId": "REC1",
+    "recommendedProjectIds": [
+      "P1",
+      "P5"
+    ],
+    "finalProjectIds": [
+      "P1",
+      "P5"
+    ],
+    "status": "adopted",
+    "planId": "PLAN1",
+    "createdAt": "2026-01-12T09:00:00Z"
+  },
+  {
+    "id": "ADOPT2",
+    "studentId": "U2",
+    "recommendationId": "REC2",
+    "recommendedProjectIds": [
+      "P3",
+      "P6"
+    ],
+    "finalProjectIds": [
+      "P3"
+    ],
+    "status": "modified",
+    "modificationDetails": "学生希望减少学分负担，移除了数据分析微专业",
+    "planId": "PLAN2",
+    "createdAt": "2026-06-10T11:00:00Z"
+  }
+]

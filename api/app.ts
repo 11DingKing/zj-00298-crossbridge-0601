@@ -12,6 +12,7 @@ import projectsRoutes from "./routes/projects.js";
 import plansRoutes from "./routes/plans.js";
 import studentRoutes from "./routes/student.js";
 import statisticsRoutes from "./routes/statistics.js";
+import recommendationsRoutes from "./routes/recommendations.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,6 +30,7 @@ app.use("/api/projects", projectsRoutes);
 app.use("/api/plans", plansRoutes);
 app.use("/api/student", studentRoutes);
 app.use("/api/statistics", statisticsRoutes);
+app.use("/api/recommendations", recommendationsRoutes);
 
 app.use(
   "/api/health",

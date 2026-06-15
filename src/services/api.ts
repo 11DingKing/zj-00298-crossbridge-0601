@@ -11,6 +11,10 @@ import type {
   UserRole,
   PlanStatus,
   ReviewRecord,
+  RecommendationRequest,
+  RecommendationResponse,
+  StudentPreference,
+  RecommendationStatistics,
 } from "../../shared/types";
 
 const API_BASE = "/api";
@@ -183,5 +187,47 @@ export const api = {
       },
     );
     return response.blob();
+  },
+
+  async generateRecommendations(
+    data: RecommendationRequest,
+  ): Promise<RecommendationResponse> {
+    return request<RecommendationResponse>("/recommendations", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async getStudentPreferences(): Promise<StudentPreference> {
+    return request<StudentPreference>("/recommendations/preferences");
+  },
+
+  async updateStudentPreferences(
+    data: Omit<StudentPreference, "studentId" | "updatedAt">,
+  ): Promise<{ success: boolean; preferences: StudentPreference }> {
+    return request<{ success: boolean; preferences: StudentPreference }>(
+      "/recommendations/preferences",
+      {
+        method: "PUT",
+        body: JSON.stringify(data),
+      },
+    );
+  },
+
+  async recordAdoption(data: {
+    recommendationId: string;
+    recommendedProjectIds: string[];
+    finalProjectIds: string[];
+    planId?: string;
+    modificationDetails?: string;
+  }): Promise<{ success: boolean }> {
+    return request<{ success: boolean }>("/recommendations/adopt", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async getRecommendationStatistics(): Promise<RecommendationStatistics> {
+    return request<RecommendationStatistics>("/recommendations/statistics");
   },
 };

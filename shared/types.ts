@@ -1,6 +1,22 @@
-export type ProjectType = 'double_degree' | 'minor' | 'micro_major';
-export type PlanStatus = 'draft' | 'pending' | 'needs_revision' | 'approved';
-export type UserRole = 'student' | 'advisor' | 'admin';
+export type ProjectType = "double_degree" | "minor" | "micro_major";
+export type PlanStatus = "draft" | "pending" | "needs_revision" | "approved";
+export type UserRole = "student" | "advisor" | "admin";
+export type InterestDirection =
+  | "finance"
+  | "ai"
+  | "law"
+  | "design"
+  | "data"
+  | "entrepreneurship"
+  | "academia"
+  | "industry";
+export type ConflictRiskLevel = "low" | "medium" | "high";
+export type RecommendationSource =
+  | "system"
+  | "advisor_preference"
+  | "popular"
+  | "interest_match";
+export type RecommendationAdoptStatus = "adopted" | "modified" | "rejected";
 
 export interface Course {
   id: string;
@@ -83,7 +99,7 @@ export interface ReviewRecord {
   planId: string;
   advisorId: string;
   advisorName: string;
-  action: 'approve' | 'request_revision';
+  action: "approve" | "request_revision";
   feedback: string;
   createdAt: string;
 }
@@ -154,36 +170,218 @@ export interface PlanCalculationResponse {
 }
 
 export interface PlanReviewRequest {
-  action: 'approve' | 'request_revision';
+  action: "approve" | "request_revision";
   feedback: string;
 }
 
 export const PROJECT_TYPE_NAMES: Record<ProjectType, string> = {
-  double_degree: '双学位',
-  minor: '辅修',
-  micro_major: '微专业'
+  double_degree: "双学位",
+  minor: "辅修",
+  micro_major: "微专业",
 };
 
 export const PLAN_STATUS_NAMES: Record<PlanStatus, string> = {
-  draft: '草拟',
-  pending: '待审',
-  needs_revision: '需调整',
-  approved: '已通过'
+  draft: "草拟",
+  pending: "待审",
+  needs_revision: "需调整",
+  approved: "已通过",
 };
 
 export const PLAN_STATUS_COLORS: Record<PlanStatus, string> = {
-  draft: '#6b7280',
-  pending: '#f59e0b',
-  needs_revision: '#ef4444',
-  approved: '#10b981'
+  draft: "#6b7280",
+  pending: "#f59e0b",
+  needs_revision: "#ef4444",
+  approved: "#10b981",
 };
 
 export const DAY_OF_WEEK_NAMES: Record<number, string> = {
-  1: '周一',
-  2: '周二',
-  3: '周三',
-  4: '周四',
-  5: '周五',
-  6: '周六',
-  7: '周日'
+  1: "周一",
+  2: "周二",
+  3: "周三",
+  4: "周四",
+  5: "周五",
+  6: "周六",
+  7: "周日",
 };
+
+export const INTEREST_DIRECTION_NAMES: Record<InterestDirection, string> = {
+  finance: "金融经济",
+  ai: "人工智能",
+  law: "法律法务",
+  design: "设计创意",
+  data: "数据分析",
+  entrepreneurship: "创新创业",
+  academia: "学术研究",
+  industry: "产业实践",
+};
+
+export const PROJECT_INTEREST_MAPPING: Record<string, InterestDirection[]> = {
+  P1: ["finance", "industry"],
+  P2: ["law", "academia"],
+  P3: ["ai", "data", "industry"],
+  P4: ["design", "industry"],
+  P5: ["entrepreneurship", "industry"],
+  P6: ["data", "finance", "industry"],
+};
+
+export const CONFLICT_RISK_LEVEL_NAMES: Record<ConflictRiskLevel, string> = {
+  low: "低风险",
+  medium: "中风险",
+  high: "高风险",
+};
+
+export const CONFLICT_RISK_COLORS: Record<ConflictRiskLevel, string> = {
+  low: "#10b981",
+  medium: "#f59e0b",
+  high: "#ef4444",
+};
+
+export const ADOPT_STATUS_NAMES: Record<RecommendationAdoptStatus, string> = {
+  adopted: "完全采纳",
+  modified: "修改后采纳",
+  rejected: "未采纳",
+};
+
+export interface StudentPreference {
+  studentId: string;
+  interests: InterestDirection[];
+  maxAdditionalCredits?: number;
+  preferredSemesters?: number[];
+  avoidWeekends?: boolean;
+  preferredProjectTypes?: ProjectType[];
+  updatedAt: string;
+}
+
+export interface RecommendationScore {
+  totalScore: number;
+  creditScore: number;
+  conflictScore: number;
+  interestScore: number;
+  advisorPreferenceScore: number;
+  timeDistributionScore: number;
+}
+
+export interface RecommendedPlan {
+  id: string;
+  rank: number;
+  projectIds: string[];
+  projectNames: string[];
+  projectTypes: ProjectType[];
+  totalCredits: number;
+  additionalCredits: number;
+  estimatedCompletionSemester: number;
+  conflictRiskLevel: ConflictRiskLevel;
+  conflicts: ConflictReport;
+  estimatedSemesterCredits: Record<number, number>;
+  maxSemesterCredits: number;
+  score: RecommendationScore;
+  sources: RecommendationSource[];
+  reasons: string[];
+  advisorApprovalRate: number;
+  similarStudentCount: number;
+}
+
+export interface RecommendationRequest {
+  majorInfo: StudentMajorInfo;
+  preferences: Omit<StudentPreference, "studentId" | "updatedAt">;
+  excludeProjectIds?: string[];
+  maxRecommendations?: number;
+}
+
+export interface RecommendationResponse {
+  recommendations: RecommendedPlan[];
+  generatedAt: string;
+  totalCandidates: number;
+  filtersApplied: string[];
+}
+
+export interface AdvisorPreference {
+  id: string;
+  advisorId: string;
+  advisorName: string;
+  department: string;
+  preferredProjectCombinations: {
+    projectIds: string[];
+    approvalCount: number;
+    rejectionCount: number;
+    avgFeedbackScore: number;
+  }[];
+  preferredProjectTypes: {
+    type: ProjectType;
+    approvalCount: number;
+    rejectionCount: number;
+  }[];
+  commonRejectionReasons: string[];
+  lastUpdated: string;
+}
+
+export interface RecommendationAdoptionRecord {
+  id: string;
+  studentId: string;
+  recommendationId: string;
+  recommendedProjectIds: string[];
+  finalProjectIds: string[];
+  status: RecommendationAdoptStatus;
+  modificationDetails?: string;
+  planId?: string;
+  createdAt: string;
+}
+
+export interface AdvisorReviewPreferenceUpdate {
+  advisorId: string;
+  planId: string;
+  projectIds: string[];
+  action: "approve" | "request_revision";
+  feedback: string;
+}
+
+export interface RecommendationStatistics {
+  totalRecommendationsGenerated: number;
+  totalRecommendations: number;
+  adoptedCount: number;
+  modifiedCount: number;
+  rejectedCount: number;
+  adoptionRate: number;
+  modificationRate: number;
+  rejectionRate: number;
+  avgRecommendationsPerStudent: number;
+  avgScore: number;
+  interestDistribution: {
+    interest: InterestDirection;
+    interestName: string;
+    count: number;
+  }[];
+  byInterestDirection: {
+    interest: InterestDirection;
+    interestName: string;
+    recommendationCount: number;
+    adoptionCount: number;
+    adoptionRate: number;
+  }[];
+  byProjectType: {
+    type: ProjectType;
+    typeName: string;
+    recommendationCount: number;
+    adoptionCount: number;
+    adoptionRate: number;
+  }[];
+  topCombinations: {
+    combination: string[];
+    recommendationCount: number;
+    adoptionRate: number;
+    avgScore: number;
+  }[];
+  adoptionTrend: {
+    date: string;
+    total: number;
+    adopted: number;
+    modified: number;
+    rejected: number;
+  }[];
+}
+
+declare module "./types" {
+  interface StatisticsData {
+    recommendationStats?: RecommendationStatistics;
+  }
+}

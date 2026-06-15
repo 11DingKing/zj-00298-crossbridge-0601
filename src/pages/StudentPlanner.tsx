@@ -1,6 +1,16 @@
-import { useState, useMemo } from "react";
-import { Tabs, Button, Space, Modal, message, Spin, Divider, Tag } from "antd";
-import { Save, Send, RotateCcw, AlertTriangle } from "lucide-react";
+import { useState, useMemo, useEffect } from "react";
+import {
+  Tabs,
+  Button,
+  Space,
+  Modal,
+  message,
+  Spin,
+  Divider,
+  Tag,
+  Alert,
+} from "antd";
+import { Save, Send, RotateCcw, AlertTriangle, Sparkles } from "lucide-react";
 import { useStore } from "../store/useStore";
 import Layout from "../components/Layout";
 import MajorInfoCard from "../components/MajorInfoCard";
@@ -8,8 +18,14 @@ import ProjectCard from "../components/ProjectCard";
 import CalculationPanel from "../components/CalculationPanel";
 import StatusBadge from "../components/StatusBadge";
 import StatusTimeline from "../components/StatusTimeline";
+import PreferenceForm from "../components/PreferenceForm";
+import RecommendationList from "../components/RecommendationList";
 import { PROJECT_TYPE_NAMES } from "../../shared/types";
-import type { ProjectType } from "../../shared/types";
+import type {
+  ProjectType,
+  RecommendedPlan,
+  StudentPreference,
+} from "../../shared/types";
 
 export default function StudentPlanner() {
   const {
@@ -25,6 +41,14 @@ export default function StudentPlanner() {
     submitPlan,
     currentUser,
     loadPlan,
+    recommendations,
+    currentRecommendation,
+    isGeneratingRecommendations,
+    lastUsedRecommendationId,
+    generateRecommendations,
+    selectRecommendation,
+    recordAdoption,
+    clearRecommendations,
   } = useStore();
 
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -50,8 +74,54 @@ export default function StudentPlanner() {
       .plans.filter((p) => p.studentId === currentUser?.id);
   }, [currentUser?.id]);
 
+  const [recommendedProjectIds, setRecommendedProjectIds] = useState<string[]>(
+    [],
+  );
+  const [currentRecommendationId, setCurrentRecommendationId] = useState<
+    string | null
+  >(null);
+  const [activeTab, setActiveTab] = useState<string>("manual");
+
   const handleProjectToggle = async (projectId: string, checked: boolean) => {
     await toggleProject(projectId);
+  };
+
+  const handleGenerateRecommendations = async (
+    preferences: Omit<StudentPreference, "studentId" | "updatedAt">,
+  ) => {
+    try {
+      await generateRecommendations(preferences);
+      message.success(`为您生成了 ${recommendations.length} 个推荐方案`);
+      setActiveTab("recommendations");
+    } catch (error: any) {
+      message.error(error.message || "生成推荐方案失败");
+    }
+  };
+
+  const handleSelectRecommendation = async (
+    recommendation: RecommendedPlan,
+  ) => {
+    setRecommendedProjectIds([...recommendation.projectIds]);
+    setCurrentRecommendationId(recommendation.id);
+    await selectRecommendation(recommendation);
+    setActiveTab("manual");
+    message.success("已应用推荐方案，您可以继续微调");
+  };
+
+  const handleResetWithClearRecommendations = () => {
+    Modal.confirm({
+      title: "确认重置",
+      content: "确定要清空所有选择吗？",
+      okText: "确定",
+      cancelText: "取消",
+      onOk: () => {
+        clearSelection();
+        clearRecommendations();
+        setRecommendedProjectIds([]);
+        setCurrentRecommendationId(null);
+        message.info("已重置选择");
+      },
+    });
   };
 
   const handleSaveDraft = async () => {
@@ -68,6 +138,46 @@ export default function StudentPlanner() {
     setSubmitting(true);
     try {
       const planId = await submitPlan();
+
+      if (currentRecommendationId && recommendedProjectIds.length > 0) {
+        const finalProjectIds = [...selectedProjectIds];
+        const recommendedSet = new Set(recommendedProjectIds);
+        const finalSet = new Set(finalProjectIds);
+
+        const isSame =
+          recommendedSet.size === finalSet.size &&
+          [...recommendedSet].every((id) => finalSet.has(id));
+
+        const addedProjects = finalProjectIds.filter(
+          (id) => !recommendedSet.has(id),
+        );
+        const removedProjects = recommendedProjectIds.filter(
+          (id) => !finalSet.has(id),
+        );
+
+        let modificationDetails: string | undefined;
+        if (addedProjects.length > 0 || removedProjects.length > 0) {
+          const addedNames = addedProjects
+            .map((id) => projects.find((p) => p.id === id)?.name)
+            .filter(Boolean);
+          const removedNames = removedProjects
+            .map((id) => projects.find((p) => p.id === id)?.name)
+            .filter(Boolean);
+          modificationDetails = JSON.stringify({
+            added: addedNames,
+            removed: removedNames,
+          });
+        }
+
+        await recordAdoption(
+          currentRecommendationId,
+          recommendedProjectIds,
+          finalProjectIds,
+          planId,
+          modificationDetails,
+        );
+      }
+
       message.success(`方案已提交审核，方案ID：${planId}`);
       await loadPlan(planId);
       setShowConfirmModal(false);
@@ -99,7 +209,7 @@ export default function StudentPlanner() {
     });
   };
 
-  const tabItems = (Object.keys(projectsByType) as ProjectType[]).map(
+  const projectTabItems = (Object.keys(projectsByType) as ProjectType[]).map(
     (type) => ({
       key: type,
       label: (
@@ -124,6 +234,70 @@ export default function StudentPlanner() {
       ),
     }),
   );
+
+  const mainTabItems = [
+    {
+      key: "manual",
+      label: <span className="flex items-center gap-2">手动选择</span>,
+      children: (
+        <div className="glass-card border-0 overflow-hidden">
+          <div className="p-6 pb-0">
+            <h2 className="text-xl font-display font-bold text-gray-800 m-0 mb-2">
+              可选项目
+            </h2>
+            <p className="text-sm text-gray-500 m-0">
+              勾选你想要修读的项目，系统将实时计算学分负担和课程冲突
+            </p>
+          </div>
+          <Tabs
+            items={projectTabItems}
+            defaultActiveKey="double_degree"
+            className="px-6"
+            size="large"
+          />
+        </div>
+      ),
+    },
+    {
+      key: "recommendations",
+      label: (
+        <span className="flex items-center gap-2">
+          <Sparkles size={16} className="text-amber-500" />
+          智能推荐
+          {recommendations.length > 0 && (
+            <Tag color="orange" className="m-0">
+              {recommendations.length}个
+            </Tag>
+          )}
+        </span>
+      ),
+      children: (
+        <div className="space-y-6">
+          <PreferenceForm
+            onGenerate={handleGenerateRecommendations}
+            loading={isGeneratingRecommendations}
+          />
+          {recommendations.length > 0 && (
+            <div className="glass-card border-0 p-6">
+              <h3 className="text-lg font-display font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <Sparkles size={18} className="text-amber-500" />
+                为您推荐的方案
+              </h3>
+              <RecommendationList
+                recommendations={recommendations}
+                loading={isGeneratingRecommendations}
+                onSelect={handleSelectRecommendation}
+                generatedAt={currentRecommendation?.generatedAt}
+                totalCandidates={currentRecommendation?.totalCandidates}
+                filtersApplied={currentRecommendation?.filtersApplied}
+                lastUsedRecommendationId={lastUsedRecommendationId}
+              />
+            </div>
+          )}
+        </div>
+      ),
+    },
+  ];
 
   const selectedProjectsNames = selectedProjectIds
     .map((id) => projects.find((p) => p.id === id)?.name)
@@ -153,7 +327,10 @@ export default function StudentPlanner() {
             </p>
           </div>
           <Space>
-            <Button icon={<RotateCcw size={16} />} onClick={handleReset}>
+            <Button
+              icon={<RotateCcw size={16} />}
+              onClick={handleResetWithClearRecommendations}
+            >
               重置选择
             </Button>
             <Button
@@ -219,22 +396,13 @@ export default function StudentPlanner() {
           </div>
 
           <div className="xl:col-span-2">
-            <div className="glass-card border-0 overflow-hidden">
-              <div className="p-6 pb-0">
-                <h2 className="text-xl font-display font-bold text-gray-800 m-0 mb-2">
-                  可选项目
-                </h2>
-                <p className="text-sm text-gray-500 m-0">
-                  勾选你想要修读的项目，系统将实时计算学分负担和课程冲突
-                </p>
-              </div>
-              <Tabs
-                items={tabItems}
-                defaultActiveKey="double_degree"
-                className="px-6"
-                size="large"
-              />
-            </div>
+            <Tabs
+              items={mainTabItems}
+              activeKey={activeTab}
+              onChange={setActiveTab}
+              className="project-tabs"
+              size="large"
+            />
           </div>
 
           <div className="xl:col-span-1">

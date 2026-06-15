@@ -1,6 +1,7 @@
 import { Router, type Response } from "express";
 import { db } from "../lib/db.js";
 import { PlanCalculator } from "../lib/planCalculator.js";
+import { RecommendationEngine } from "../lib/recommendationEngine.js";
 import {
   authenticateToken,
   requireRole,
@@ -261,6 +262,13 @@ router.post(
       };
       reviewRecords.push(newReview);
       db.setReviewRecords(reviewRecords);
+
+      RecommendationEngine.updateAdvisorPreference(
+        userId,
+        plans[planIndex].selectedProjects,
+        action,
+        feedback,
+      );
 
       res.json({ success: true, newStatus });
     } catch (error) {
