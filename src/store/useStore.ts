@@ -35,6 +35,8 @@ interface AppState {
   recommendationStatistics: RecommendationStatistics | null;
   isGeneratingRecommendations: boolean;
   lastUsedRecommendationId: string | null;
+  pollIntervalId: number | null;
+  lastPlanUpdateTime: string | null;
 
   initData: () => Promise<void>;
   login: (username: string, password: string, role: string) => Promise<boolean>;
@@ -72,6 +74,9 @@ interface AppState {
   ) => Promise<void>;
   loadRecommendationStatistics: () => Promise<void>;
   clearRecommendations: () => void;
+  startPlanPolling: (intervalMs?: number) => void;
+  stopPlanPolling: () => void;
+  refreshCurrentPlan: () => Promise<void>;
 }
 
 export const useStore = create<AppState>((set, get) => ({
@@ -92,6 +97,8 @@ export const useStore = create<AppState>((set, get) => ({
   recommendationStatistics: null,
   isGeneratingRecommendations: false,
   lastUsedRecommendationId: null,
+  pollIntervalId: null,
+  lastPlanUpdateTime: null,
 
   setError: (error) => set({ error }),
 
@@ -161,6 +168,11 @@ export const useStore = create<AppState>((set, get) => ({
       await api.logout();
     } catch {}
 
+    const { pollIntervalId } = get();
+    if (pollIntervalId) {
+      clearInterval(pollIntervalId);
+    }
+
     set({
       currentUser: null,
       majorInfo: null,
@@ -170,6 +182,8 @@ export const useStore = create<AppState>((set, get) => ({
       plans: [],
       reviewRecords: [],
       statistics: null,
+      pollIntervalId: null,
+      lastPlanUpdateTime: null,
     });
   },
 
@@ -286,6 +300,14 @@ export const useStore = create<AppState>((set, get) => ({
 
     if (currentCalculation.conflicts.creditOverload.length > 0) {
       throw new Error("存在学期学分超载，请调整后再提交");
+    }
+
+    if (currentCalculation.conflicts.timeConflicts.length > 0) {
+      console.warn("存在时间冲突，已允许提交");
+    }
+
+    if (currentCalculation.conflicts.duplicateCourses.length > 0) {
+      console.warn("存在重复课程，已允许提交");
     }
 
     set({ isLoading: true });
@@ -498,5 +520,72 @@ export const useStore = create<AppState>((set, get) => ({
       currentRecommendation: null,
       lastUsedRecommendationId: null,
     });
+  },
+
+  startPlanPolling: (intervalMs = 10000) => {
+    const { pollIntervalId } = get();
+    if (pollIntervalId) {
+      clearInterval(pollIntervalId);
+    }
+
+    const intervalId = window.setInterval(async () => {
+      const { currentUser, currentPlan } = get();
+      if (!currentUser || currentUser.role !== "student") {
+        return;
+      }
+
+      try {
+        await get().loadPlans();
+
+        if (currentPlan) {
+          const updatedPlan = get().plans.find((p) => p.id === currentPlan.id);
+          if (updatedPlan && updatedPlan.updatedAt !== currentPlan.updatedAt) {
+            set({
+              currentPlan: updatedPlan,
+              lastPlanUpdateTime: new Date().toISOString(),
+            });
+          }
+        }
+      } catch (error) {
+        console.error("Polling plans error:", error);
+      }
+    }, intervalMs);
+
+    set({ pollIntervalId: intervalId });
+  },
+
+  stopPlanPolling: () => {
+    const { pollIntervalId } = get();
+    if (pollIntervalId) {
+      clearInterval(pollIntervalId);
+      set({ pollIntervalId: null });
+    }
+  },
+
+  refreshCurrentPlan: async () => {
+    const { currentPlan } = get();
+    if (!currentPlan) return;
+
+    try {
+      const plan = await api.getPlan(currentPlan.id);
+      set({
+        currentPlan: plan,
+        lastPlanUpdateTime: new Date().toISOString(),
+      });
+
+      if (plan.selectedProjects.length > 0 && plan.majorInfo) {
+        const calculation = await api.calculatePlan({
+          projectIds: plan.selectedProjects,
+          majorInfo: plan.majorInfo,
+        });
+        set({
+          currentCalculation: calculation,
+          majorInfo: plan.majorInfo,
+          selectedProjectIds: plan.selectedProjects,
+        });
+      }
+    } catch (error: any) {
+      set({ error: error.message });
+    }
   },
 }));

@@ -61,6 +61,40 @@ router.post(
         return;
       }
 
+      if (
+        !planData.selectedProjects ||
+        planData.selectedProjects.length === 0
+      ) {
+        res.status(400).json({ error: "请至少选择一个项目" });
+        return;
+      }
+
+      const projects = db.getProjects();
+      const majorInfoMap = db.getMajorInfo();
+      const majorInfo = majorInfoMap[userId];
+
+      if (!majorInfo) {
+        res.status(400).json({ error: "缺少专业信息" });
+        return;
+      }
+
+      const calculation = PlanCalculator.calculate(
+        planData.selectedProjects,
+        projects,
+        majorInfo,
+      );
+
+      if (
+        planData.status === "pending" &&
+        calculation.conflicts.creditOverload.length > 0
+      ) {
+        res.status(400).json({
+          error: "存在学期学分超载，请调整后再提交",
+          conflicts: calculation.conflicts,
+        });
+        return;
+      }
+
       const now = new Date().toISOString();
       const plans = db.getPlans();
 
@@ -70,6 +104,10 @@ router.post(
         studentId: userId,
         studentName: user.name,
         status: planData.status || "draft",
+        totalCredits: calculation.totalCredits,
+        estimatedSemesterCredits: calculation.estimatedSemesterCredits,
+        detectedConflicts: calculation.conflicts,
+        majorInfo,
         createdAt: planData.createdAt || now,
         updatedAt: now,
         version: planData.version || 1,
@@ -118,11 +156,49 @@ router.put(
         return;
       }
 
+      if (
+        !updatedPlan.selectedProjects ||
+        updatedPlan.selectedProjects.length === 0
+      ) {
+        res.status(400).json({ error: "请至少选择一个项目" });
+        return;
+      }
+
+      const projects = db.getProjects();
+      const majorInfoMap = db.getMajorInfo();
+      const majorInfo = majorInfoMap[userId];
+
+      if (!majorInfo) {
+        res.status(400).json({ error: "缺少专业信息" });
+        return;
+      }
+
+      const calculation = PlanCalculator.calculate(
+        updatedPlan.selectedProjects,
+        projects,
+        majorInfo,
+      );
+
+      if (
+        updatedPlan.status === "pending" &&
+        calculation.conflicts.creditOverload.length > 0
+      ) {
+        res.status(400).json({
+          error: "存在学期学分超载，请调整后再提交",
+          conflicts: calculation.conflicts,
+        });
+        return;
+      }
+
       const now = new Date().toISOString();
       plans[planIndex] = {
         ...updatedPlan,
         id,
         studentId: userId,
+        totalCredits: calculation.totalCredits,
+        estimatedSemesterCredits: calculation.estimatedSemesterCredits,
+        detectedConflicts: calculation.conflicts,
+        majorInfo,
         updatedAt: now,
         version: plans[planIndex].version + 1,
       };

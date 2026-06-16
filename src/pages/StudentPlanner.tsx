@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import {
   Tabs,
   Button,
@@ -49,7 +49,50 @@ export default function StudentPlanner() {
     selectRecommendation,
     recordAdoption,
     clearRecommendations,
+    startPlanPolling,
+    stopPlanPolling,
+    refreshCurrentPlan,
+    lastPlanUpdateTime,
   } = useStore();
+
+  const previousPlanStatusRef = useRef<string | null>(null);
+  const previousAdvisorFeedbackRef = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (currentUser?.role === "student") {
+      startPlanPolling(10000);
+    }
+    return () => {
+      stopPlanPolling();
+    };
+  }, [currentUser?.role, startPlanPolling, stopPlanPolling]);
+
+  useEffect(() => {
+    if (currentPlan) {
+      const prevStatus = previousPlanStatusRef.current;
+      const prevFeedback = previousAdvisorFeedbackRef.current;
+
+      if (prevStatus && prevStatus !== currentPlan.status) {
+        const statusText = {
+          draft: "草稿",
+          pending: "待审核",
+          needs_revision: "需调整",
+          approved: "已通过",
+        }[currentPlan.status];
+        message.info(`方案状态已更新：${statusText}`);
+      }
+
+      if (
+        prevFeedback !== currentPlan.advisorFeedback &&
+        currentPlan.advisorFeedback
+      ) {
+        message.info("导师有新的审核意见，请查看");
+      }
+
+      previousPlanStatusRef.current = currentPlan.status;
+      previousAdvisorFeedbackRef.current = currentPlan.advisorFeedback;
+    }
+  }, [currentPlan]);
 
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -189,10 +232,44 @@ export default function StudentPlanner() {
   };
 
   const handleSubmit = () => {
-    if (currentCalculation?.conflicts.creditOverload.length) {
+    if (!currentCalculation) {
+      message.warning("请先选择项目");
+      return;
+    }
+
+    const { conflicts } = currentCalculation;
+
+    if (conflicts.creditOverload.length > 0) {
       message.warning("存在学期学分超载，请调整后再提交");
       return;
     }
+
+    if (conflicts.timeConflicts.length > 0) {
+      Modal.confirm({
+        title: "存在时间冲突",
+        content: `检测到 ${conflicts.timeConflicts.length} 项时间冲突，确定要继续提交吗？`,
+        okText: "继续提交",
+        cancelText: "返回调整",
+        onOk: () => {
+          setShowConfirmModal(true);
+        },
+      });
+      return;
+    }
+
+    if (conflicts.duplicateCourses.length > 0) {
+      Modal.confirm({
+        title: "存在重复课程",
+        content: `检测到 ${conflicts.duplicateCourses.length} 门重复课程，确定要继续提交吗？`,
+        okText: "继续提交",
+        cancelText: "返回调整",
+        onOk: () => {
+          setShowConfirmModal(true);
+        },
+      });
+      return;
+    }
+
     setShowConfirmModal(true);
   };
 
@@ -371,9 +448,18 @@ export default function StudentPlanner() {
 
         {currentPlan && (
           <div className="glass-card p-6 mb-6 border-0">
-            <h3 className="text-lg font-display font-semibold text-gray-800 mb-4">
-              当前方案
-            </h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-display font-semibold text-gray-800 m-0">
+                当前方案
+              </h3>
+              <Button
+                size="small"
+                onClick={refreshCurrentPlan}
+                loading={isLoading}
+              >
+                刷新
+              </Button>
+            </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div>
                 <p className="text-sm text-gray-500 mb-2">方案状态</p>
@@ -382,11 +468,38 @@ export default function StudentPlanner() {
                   版本 v{currentPlan.version} · 创建于{" "}
                   {new Date(currentPlan.createdAt).toLocaleDateString()}
                 </p>
+                {lastPlanUpdateTime && (
+                  <p className="text-xs text-gray-400 mt-1">
+                    最后更新：{new Date(lastPlanUpdateTime).toLocaleString()}
+                  </p>
+                )}
               </div>
               <div>
                 <StatusTimeline plan={currentPlan} />
               </div>
             </div>
+
+            {currentPlan.advisorFeedback && (
+              <div className="mt-4 pt-4 border-t border-gray-200">
+                <p className="text-sm font-medium text-gray-700 mb-2">
+                  导师审核意见：
+                </p>
+                <Alert
+                  type={
+                    currentPlan.status === "needs_revision"
+                      ? "warning"
+                      : "success"
+                  }
+                  message={
+                    currentPlan.status === "needs_revision"
+                      ? "需调整"
+                      : "审核通过"
+                  }
+                  description={currentPlan.advisorFeedback}
+                  showIcon
+                />
+              </div>
+            )}
           </div>
         )}
 

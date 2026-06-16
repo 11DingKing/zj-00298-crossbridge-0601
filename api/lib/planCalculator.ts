@@ -40,14 +40,19 @@ export class PlanCalculator {
     projects: InterdisciplinaryProject[],
     majorInfo: StudentMajorInfo,
   ): Course[] {
-    const courses: Course[] = [...db.getRequiredCourses()];
+    const completedCourseIds = new Set(
+      majorInfo.completedCourses.map((c) => c.id),
+    );
+    const courses: Course[] = db
+      .getRequiredCourses()
+      .filter((course) => !completedCourseIds.has(course.id));
 
     projects.forEach((project) => {
       project.requiredCourses.forEach((course) => {
-        const completed = majorInfo.completedCourses.find(
-          (c) => c.id === course.id,
-        );
-        if (!completed && !courses.find((c) => c.id === course.id)) {
+        if (
+          !completedCourseIds.has(course.id) &&
+          !courses.find((c) => c.id === course.id)
+        ) {
           courses.push(course);
         }
       });
@@ -90,7 +95,7 @@ export class PlanCalculator {
     majorInfo: StudentMajorInfo,
     semesterCredits: Record<number, number>,
   ): ConflictReport {
-    const timeConflicts = this.detectTimeConflicts(courses);
+    const timeConflicts = this.detectTimeConflicts(courses, majorInfo);
     const duplicateCourses = this.detectDuplicateCourses(courses);
     const creditOverload = this.detectCreditOverload(
       semesterCredits,
@@ -108,9 +113,18 @@ export class PlanCalculator {
     };
   }
 
-  private static detectTimeConflicts(courses: Course[]): TimeConflict[] {
+  private static detectTimeConflicts(
+    courses: Course[],
+    majorInfo?: StudentMajorInfo,
+  ): TimeConflict[] {
     const conflicts: TimeConflict[] = [];
-    const relevantCourses = courses.filter((c) => c.semester >= 5);
+    let relevantCourses = courses;
+
+    if (majorInfo) {
+      relevantCourses = courses.filter(
+        (c) => c.semester >= majorInfo.currentSemester,
+      );
+    }
 
     for (let i = 0; i < relevantCourses.length; i++) {
       for (let j = i + 1; j < relevantCourses.length; j++) {
@@ -140,7 +154,7 @@ export class PlanCalculator {
     const courseMap = new Map<string, Course[]>();
 
     courses.forEach((course) => {
-      const key = `${course.code}-${course.name}`;
+      const key = course.code;
       if (!courseMap.has(key)) {
         courseMap.set(key, []);
       }
@@ -148,9 +162,9 @@ export class PlanCalculator {
     });
 
     const duplicates: string[] = [];
-    courseMap.forEach((courseList, key) => {
+    courseMap.forEach((courseList) => {
       if (courseList.length > 1) {
-        duplicates.push(courseList[0].name);
+        duplicates.push(`${courseList[0].name} (${courseList[0].code})`);
       }
     });
 
