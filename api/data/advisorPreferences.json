@@ -6,19 +6,13 @@
     "department": "信息科学与工程学院",
     "preferredProjectCombinations": [
       {
-        "projectIds": [
-          "P1",
-          "P5"
-        ],
+        "projectIds": ["P1", "P5"],
         "approvalCount": 12,
         "rejectionCount": 2,
         "avgFeedbackScore": 4.5
       },
       {
-        "projectIds": [
-          "P3",
-          "P6"
-        ],
+        "projectIds": ["P3", "P6"],
         "approvalCount": 8,
         "rejectionCount": 1,
         "avgFeedbackScore": 4.2
@@ -41,11 +35,7 @@
         "rejectionCount": 2
       }
     ],
-    "commonRejectionReasons": [
-      "学期学分超载",
-      "课程时间冲突",
-      "与主修方向不匹配"
-    ],
+    "commonRejectionReasons": ["学期学分超载", "课程时间冲突", "与主修方向不匹配"],
     "lastUpdated": "2026-06-10T08:00:00Z"
   },
   {
@@ -55,10 +45,7 @@
     "department": "经济学院",
     "preferredProjectCombinations": [
       {
-        "projectIds": [
-          "P3",
-          "P6"
-        ],
+        "projectIds": ["P3", "P6"],
         "approvalCount": 15,
         "rejectionCount": 1,
         "avgFeedbackScore": 4.8
@@ -81,10 +68,7 @@
         "rejectionCount": 1
       }
     ],
-    "commonRejectionReasons": [
-      "课程难度过大",
-      "职业规划不清晰"
-    ],
+    "commonRejectionReasons": ["课程难度过大", "职业规划不清晰"],
     "lastUpdated": "2026-06-10T08:00:00Z"
   }
 ]

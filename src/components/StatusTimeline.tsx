@@ -1,11 +1,11 @@
-import { Timeline } from 'antd';
-import { FileEdit, Send, MessageSquare, CheckCircle2 } from 'lucide-react';
-import type { StudentPlan } from '../../shared/types';
-import { PLAN_STATUS_NAMES, PLAN_STATUS_COLORS } from '../../shared/types';
-import dayjs from 'dayjs';
+import { Timeline } from 'antd'
+import { FileEdit, Send, MessageSquare, CheckCircle2 } from 'lucide-react'
+import type { StudentPlan } from '../../shared/types'
+import { PLAN_STATUS_NAMES, PLAN_STATUS_COLORS } from '../../shared/types'
+import dayjs from 'dayjs'
 
 interface StatusTimelineProps {
-  plan: StudentPlan;
+  plan: StudentPlan
 }
 
 export default function StatusTimeline({ plan }: StatusTimelineProps) {
@@ -20,7 +20,7 @@ export default function StatusTimeline({ plan }: StatusTimelineProps) {
             {dayjs(plan.createdAt).format('YYYY-MM-DD HH:mm')}
           </p>
         </div>
-      )
+      ),
     },
     plan.submittedAt && {
       color: '#f59e0b',
@@ -32,13 +32,16 @@ export default function StatusTimeline({ plan }: StatusTimelineProps) {
             {dayjs(plan.submittedAt).format('YYYY-MM-DD HH:mm')}
           </p>
         </div>
-      )
+      ),
     },
     plan.reviewedAt && {
       color: plan.status === 'approved' ? '#10b981' : '#ef4444',
-      dot: plan.status === 'approved'
-        ? <CheckCircle2 size={16} className="text-white" />
-        : <MessageSquare size={16} className="text-white" />,
+      dot:
+        plan.status === 'approved' ? (
+          <CheckCircle2 size={16} className="text-white" />
+        ) : (
+          <MessageSquare size={16} className="text-white" />
+        ),
       children: (
         <div>
           <p className="font-medium text-gray-800 m-0">
@@ -48,7 +51,7 @@ export default function StatusTimeline({ plan }: StatusTimelineProps) {
                 className="ml-2 inline-block px-2 py-0.5 rounded-full text-xs font-medium"
                 style={{
                   backgroundColor: `${PLAN_STATUS_COLORS[plan.status]}15`,
-                  color: PLAN_STATUS_COLORS[plan.status]
+                  color: PLAN_STATUS_COLORS[plan.status],
                 }}
               >
                 {PLAN_STATUS_NAMES[plan.status]}
@@ -65,15 +68,9 @@ export default function StatusTimeline({ plan }: StatusTimelineProps) {
             </p>
           )}
         </div>
-      )
-    }
-  ].filter(Boolean);
+      ),
+    },
+  ].filter(Boolean)
 
-  return (
-    <Timeline
-      mode="left"
-      items={items as any}
-      className="mt-4"
-    />
-  );
+  return <Timeline mode="left" items={items as any} className="mt-4" />
 }

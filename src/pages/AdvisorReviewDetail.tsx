@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
 import {
   Card,
   Button,
@@ -14,8 +14,8 @@ import {
   Spin,
   Row,
   Col,
-  Progress
-} from 'antd';
+  Progress,
+} from 'antd'
 import {
   ArrowLeft,
   CheckCircle2,
@@ -24,85 +24,85 @@ import {
   AlertTriangle,
   Clock,
   BookOpen,
-  GraduationCap
-} from 'lucide-react';
-import { useStore } from '../store/useStore';
-import Layout from '../components/Layout';
-import StatusBadge from '../components/StatusBadge';
-import StatusTimeline from '../components/StatusTimeline';
-import CalculationPanel from '../components/CalculationPanel';
-import { PROJECT_TYPE_NAMES, DAY_OF_WEEK_NAMES } from '../../shared/types';
-import type { StudentPlan, InterdisciplinaryProject } from '../../shared/types';
-import dayjs from 'dayjs';
+  GraduationCap,
+} from 'lucide-react'
+import { useStore } from '../store/useStore'
+import Layout from '../components/Layout'
+import StatusBadge from '../components/StatusBadge'
+import StatusTimeline from '../components/StatusTimeline'
+import CalculationPanel from '../components/CalculationPanel'
+import { PROJECT_TYPE_NAMES, DAY_OF_WEEK_NAMES } from '../../shared/types'
+import type { StudentPlan, InterdisciplinaryProject } from '../../shared/types'
+import dayjs from 'dayjs'
 
-const { TextArea } = Input;
+const { TextArea } = Input
 
 const quickReplies = [
   '方案合理，建议在第5学期减少部分课程负担。',
   '课程安排过满，请调整部分课程到后续学期。',
   '存在时间冲突，请重新选择课程。',
-  '规划方向很好，注意平衡学业负担。'
-];
+  '规划方向很好，注意平衡学业负担。',
+]
 
 export default function AdvisorReviewDetail() {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const { plans, projects, majorInfo, reviewPlan, isLoading } = useStore();
-  const [plan, setPlan] = useState<StudentPlan | null>(null);
-  const [form] = Form.useForm();
-  const [showApproveModal, setShowApproveModal] = useState(false);
-  const [showRejectModal, setShowRejectModal] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { plans, projects, majorInfo, reviewPlan, isLoading } = useStore()
+  const [plan, setPlan] = useState<StudentPlan | null>(null)
+  const [form] = Form.useForm()
+  const [showApproveModal, setShowApproveModal] = useState(false)
+  const [showRejectModal, setShowRejectModal] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     if (id) {
-      const found = plans.find(p => p.id === id);
-      setPlan(found || null);
+      const found = plans.find((p) => p.id === id)
+      setPlan(found || null)
     }
-  }, [id, plans]);
+  }, [id, plans])
 
   const getSelectedProjects = () => {
-    if (!plan) return [];
-    return projects.filter(p => plan.selectedProjects.includes(p.id));
-  };
+    if (!plan) return []
+    return projects.filter((p) => plan.selectedProjects.includes(p.id))
+  }
 
   const handleQuickReply = (reply: string) => {
-    form.setFieldsValue({ feedback: reply });
-  };
+    form.setFieldsValue({ feedback: reply })
+  }
 
   const handleApprove = async () => {
     try {
-      const values = await form.validateFields();
-      setSubmitting(true);
-      const success = await reviewPlan(plan!.id, 'approve', values.feedback);
+      const values = await form.validateFields()
+      setSubmitting(true)
+      const success = await reviewPlan(plan!.id, 'approve', values.feedback)
       if (success) {
-        message.success('方案已通过');
-        setShowApproveModal(false);
-        navigate('/advisor/review');
+        message.success('方案已通过')
+        setShowApproveModal(false)
+        navigate('/advisor/review')
       }
     } catch {
-      message.error('请填写审核意见');
+      message.error('请填写审核意见')
     } finally {
-      setSubmitting(false);
+      setSubmitting(false)
     }
-  };
+  }
 
   const handleReject = async () => {
     try {
-      const values = await form.validateFields();
-      setSubmitting(true);
-      const success = await reviewPlan(plan!.id, 'request_revision', values.feedback);
+      const values = await form.validateFields()
+      setSubmitting(true)
+      const success = await reviewPlan(plan!.id, 'request_revision', values.feedback)
       if (success) {
-        message.success('已退回修改');
-        setShowRejectModal(false);
-        navigate('/advisor/review');
+        message.success('已退回修改')
+        setShowRejectModal(false)
+        navigate('/advisor/review')
       }
     } catch {
-      message.error('请填写调整建议');
+      message.error('请填写调整建议')
     } finally {
-      setSubmitting(false);
+      setSubmitting(false)
     }
-  };
+  }
 
   if (!plan) {
     return (
@@ -111,15 +111,15 @@ export default function AdvisorReviewDetail() {
           <Spin size="large" />
         </div>
       </Layout>
-    );
+    )
   }
 
-  const selectedProjects = getSelectedProjects();
+  const selectedProjects = getSelectedProjects()
   const calculation = {
     totalCredits: plan.totalCredits,
     conflicts: plan.detectedConflicts,
-    estimatedSemesterCredits: plan.estimatedSemesterCredits
-  };
+    estimatedSemesterCredits: plan.estimatedSemesterCredits,
+  }
 
   return (
     <Layout>
@@ -158,7 +158,9 @@ export default function AdvisorReviewDetail() {
                 </div>
                 <div className="bg-gray-50 rounded-xl p-4">
                   <p className="text-xs text-gray-500 m-0 mb-1">当前学期</p>
-                  <p className="font-bold text-primary-600 m-0">第{plan.majorInfo.currentSemester}学期</p>
+                  <p className="font-bold text-primary-600 m-0">
+                    第{plan.majorInfo.currentSemester}学期
+                  </p>
                 </div>
               </div>
 
@@ -171,7 +173,9 @@ export default function AdvisorReviewDetail() {
                   </div>
                   <div>
                     <p className="text-xs text-gray-500 m-0">已修学分</p>
-                    <p className="text-xl font-bold text-gray-800 m-0">{plan.majorInfo.completedCredits}</p>
+                    <p className="text-xl font-bold text-gray-800 m-0">
+                      {plan.majorInfo.completedCredits}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -180,7 +184,9 @@ export default function AdvisorReviewDetail() {
                   </div>
                   <div>
                     <p className="text-xs text-gray-500 m-0">主修要求</p>
-                    <p className="text-xl font-bold text-gray-800 m-0">{plan.majorInfo.totalRequiredCredits}</p>
+                    <p className="text-xl font-bold text-gray-800 m-0">
+                      {plan.majorInfo.totalRequiredCredits}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -195,7 +201,9 @@ export default function AdvisorReviewDetail() {
               </div>
 
               <Progress
-                percent={(plan.majorInfo.completedCredits / plan.majorInfo.totalRequiredCredits) * 100}
+                percent={
+                  (plan.majorInfo.completedCredits / plan.majorInfo.totalRequiredCredits) * 100
+                }
                 format={(percent) => `主修进度 ${percent?.toFixed(0)}%`}
                 strokeColor={{
                   '0%': '#3b82f6',
@@ -218,26 +226,45 @@ export default function AdvisorReviewDetail() {
                     <div className="flex items-start justify-between mb-3">
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <Tag color={project.type === 'double_degree' ? 'purple' : project.type === 'minor' ? 'blue' : 'green'}>
+                          <Tag
+                            color={
+                              project.type === 'double_degree'
+                                ? 'purple'
+                                : project.type === 'minor'
+                                  ? 'blue'
+                                  : 'green'
+                            }
+                          >
                             {PROJECT_TYPE_NAMES[project.type]}
                           </Tag>
                           <h4 className="font-semibold text-gray-800 m-0">{project.name}</h4>
                         </div>
                         <p className="text-sm text-gray-500 m-0">{project.department}</p>
                       </div>
-                      <span className="text-sm font-bold text-primary-600">{project.totalCredits}学分</span>
+                      <span className="text-sm font-bold text-primary-600">
+                        {project.totalCredits}学分
+                      </span>
                     </div>
                     <p className="text-sm text-gray-600 mb-3">{project.description}</p>
                     <div className="bg-gray-50 rounded-lg p-3">
                       <p className="text-xs font-medium text-gray-600 mb-2">课程列表：</p>
                       <div className="space-y-2">
-                        {project.requiredCourses.map(course => (
-                          <div key={course.id} className="flex items-center justify-between text-sm">
+                        {project.requiredCourses.map((course) => (
+                          <div
+                            key={course.id}
+                            className="flex items-center justify-between text-sm"
+                          >
                             <div className="flex items-center gap-2">
                               {project.conflictingCourses.includes(course.id) && (
                                 <AlertTriangle size={14} className="text-amber-500" />
                               )}
-                              <span className={project.conflictingCourses.includes(course.id) ? 'text-amber-600' : 'text-gray-700'}>
+                              <span
+                                className={
+                                  project.conflictingCourses.includes(course.id)
+                                    ? 'text-amber-600'
+                                    : 'text-gray-700'
+                                }
+                              >
                                 {course.name}
                               </span>
                               <span className="text-gray-400">({course.code})</span>
@@ -245,7 +272,9 @@ export default function AdvisorReviewDetail() {
                             <div className="flex items-center gap-3 text-gray-500">
                               <span>{course.credits}学分</span>
                               <span>第{course.semester}学期</span>
-                              <span>{DAY_OF_WEEK_NAMES[course.dayOfWeek]} {course.timeSlot}</span>
+                              <span>
+                                {DAY_OF_WEEK_NAMES[course.dayOfWeek]} {course.timeSlot}
+                              </span>
                             </div>
                           </div>
                         ))}
@@ -266,14 +295,14 @@ export default function AdvisorReviewDetail() {
                   <div className="space-y-2 mt-2">
                     {plan.detectedConflicts.creditOverload.map((overload, idx) => (
                       <div key={idx} className="text-sm p-2 bg-amber-50 rounded">
-                        <span className="font-medium">学期学分超载：</span>
-                        第{overload.semester}学期计划{overload.plannedCredits}学分，超出上限{overload.exceededBy}学分
+                        <span className="font-medium">学期学分超载：</span>第{overload.semester}
+                        学期计划{overload.plannedCredits}学分，超出上限{overload.exceededBy}学分
                       </div>
                     ))}
                     {plan.detectedConflicts.timeConflicts.map((conflict, idx) => (
                       <div key={idx} className="text-sm p-2 bg-amber-50 rounded">
-                        <span className="font-medium">时间冲突：</span>
-                        第{conflict.semester}学期 {DAY_OF_WEEK_NAMES[conflict.dayOfWeek]} {conflict.timeSlot} -
+                        <span className="font-medium">时间冲突：</span>第{conflict.semester}学期{' '}
+                        {DAY_OF_WEEK_NAMES[conflict.dayOfWeek]} {conflict.timeSlot} -
                         {conflict.course1.name} 与 {conflict.course2.name}
                       </div>
                     ))}
@@ -299,7 +328,7 @@ export default function AdvisorReviewDetail() {
             {plan.status === 'pending' && (
               <Card className="glass-card border-0 mt-6">
                 <h3 className="text-lg font-display font-semibold text-gray-800 mb-4">审核操作</h3>
-                
+
                 <Form form={form} layout="vertical">
                   <Form.Item
                     name="feedback"
@@ -317,11 +346,7 @@ export default function AdvisorReviewDetail() {
                     <p className="text-xs text-gray-500 mb-2">快捷回复：</p>
                     <div className="flex flex-wrap gap-2">
                       {quickReplies.map((reply, idx) => (
-                        <Button
-                          key={idx}
-                          size="small"
-                          onClick={() => handleQuickReply(reply)}
-                        >
+                        <Button key={idx} size="small" onClick={() => handleQuickReply(reply)}>
                           {reply.slice(0, 15)}...
                         </Button>
                       ))}
@@ -370,10 +395,12 @@ export default function AdvisorReviewDetail() {
           <p className="text-gray-600">确定要通过该学生的学业规划方案吗？</p>
           <div className="bg-emerald-50 rounded-lg p-4 mt-4">
             <p className="text-sm text-emerald-800 m-0">
-              <span className="font-medium">学生：</span>{plan.studentName}
+              <span className="font-medium">学生：</span>
+              {plan.studentName}
             </p>
             <p className="text-sm text-emerald-800 m-0 mt-1">
-              <span className="font-medium">方案：</span>{selectedProjects.map(p => p.name).join('、')}
+              <span className="font-medium">方案：</span>
+              {selectedProjects.map((p) => p.name).join('、')}
             </p>
           </div>
         </Modal>
@@ -396,7 +423,8 @@ export default function AdvisorReviewDetail() {
           <p className="text-gray-600">确定要退回该方案，要求学生修改吗？</p>
           <div className="bg-red-50 rounded-lg p-4 mt-4">
             <p className="text-sm text-red-800 m-0">
-              <span className="font-medium">学生：</span>{plan.studentName}
+              <span className="font-medium">学生：</span>
+              {plan.studentName}
             </p>
             <p className="text-sm text-red-800 m-0 mt-1">
               <span className="font-medium">退回原因：</span>将按你填写的审核意见通知学生
@@ -405,5 +433,5 @@ export default function AdvisorReviewDetail() {
         </Modal>
       </div>
     </Layout>
-  );
+  )
 }

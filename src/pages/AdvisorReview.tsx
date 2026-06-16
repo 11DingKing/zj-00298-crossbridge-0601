@@ -1,72 +1,123 @@
-import { useState, useMemo } from 'react';
-import { Table, Card, Tabs, Input, Select, Tag, Button, Space } from 'antd';
-import { Search, Filter, Eye, Clock, CheckCircle, XCircle } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { useStore } from '../store/useStore';
-import Layout from '../components/Layout';
-import StatusBadge from '../components/StatusBadge';
-import { PROJECT_TYPE_NAMES } from '../../shared/types';
-import type { StudentPlan, PlanStatus } from '../../shared/types';
-import dayjs from 'dayjs';
+import { useState, useMemo } from 'react'
+import { Table, Card, Tabs, Input, Select, Tag, Button, Space } from 'antd'
+import { Search, Filter, Eye, Clock, CheckCircle, XCircle } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { useStore } from '../store/useStore'
+import Layout from '../components/Layout'
+import StatusBadge from '../components/StatusBadge'
+import { PROJECT_TYPE_NAMES } from '../../shared/types'
+import type { StudentPlan, PlanStatus } from '../../shared/types'
+import dayjs from 'dayjs'
 
-const { Search: SearchInput } = Input;
+const { Search: SearchInput } = Input
 
 export default function AdvisorReview() {
-  const navigate = useNavigate();
-  const { plans, projects } = useStore();
-  const [activeTab, setActiveTab] = useState<PlanStatus | 'all'>('pending');
-  const [searchText, setSearchText] = useState('');
-  const [filterDept, setFilterDept] = useState<string>();
+  const navigate = useNavigate()
+  const { plans, projects } = useStore()
+  const [activeTab, setActiveTab] = useState<PlanStatus | 'all'>('pending')
+  const [searchText, setSearchText] = useState('')
+  const [filterDept, setFilterDept] = useState<string>()
 
   const filteredPlans = useMemo(() => {
-    let result = [...plans];
-    
+    let result = [...plans]
+
     if (activeTab !== 'all') {
-      result = result.filter(p => p.status === activeTab);
+      result = result.filter((p) => p.status === activeTab)
     }
-    
+
     if (searchText) {
-      const search = searchText.toLowerCase();
-      result = result.filter(p =>
-        p.studentName.toLowerCase().includes(search) ||
-        p.id.toLowerCase().includes(search) ||
-        p.majorInfo.majorName.toLowerCase().includes(search)
-      );
+      const search = searchText.toLowerCase()
+      result = result.filter(
+        (p) =>
+          p.studentName.toLowerCase().includes(search) ||
+          p.id.toLowerCase().includes(search) ||
+          p.majorInfo.majorName.toLowerCase().includes(search),
+      )
     }
-    
+
     if (filterDept) {
-      result = result.filter(p => p.majorInfo.department === filterDept);
+      result = result.filter((p) => p.majorInfo.department === filterDept)
     }
-    
-    return result.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
-  }, [plans, activeTab, searchText, filterDept]);
+
+    return result.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+  }, [plans, activeTab, searchText, filterDept])
 
   const departments = useMemo(() => {
-    const depts = new Set(plans.map(p => p.majorInfo.department));
-    return Array.from(depts);
-  }, [plans]);
+    const depts = new Set(plans.map((p) => p.majorInfo.department))
+    return Array.from(depts)
+  }, [plans])
 
-  const stats = useMemo(() => ({
-    all: plans.length,
-    pending: plans.filter(p => p.status === 'pending').length,
-    needs_revision: plans.filter(p => p.status === 'needs_revision').length,
-    approved: plans.filter(p => p.status === 'approved').length,
-    draft: plans.filter(p => p.status === 'draft').length
-  }), [plans]);
+  const stats = useMemo(
+    () => ({
+      all: plans.length,
+      pending: plans.filter((p) => p.status === 'pending').length,
+      needs_revision: plans.filter((p) => p.status === 'needs_revision').length,
+      approved: plans.filter((p) => p.status === 'approved').length,
+      draft: plans.filter((p) => p.status === 'draft').length,
+    }),
+    [plans],
+  )
 
   const getProjectNames = (plan: StudentPlan) => {
     return plan.selectedProjects
-      .map(id => projects.find(p => p.id === id)?.name || '未知项目')
-      .join('、');
-  };
+      .map((id) => projects.find((p) => p.id === id)?.name || '未知项目')
+      .join('、')
+  }
 
   const tabItems = [
-    { key: 'pending', label: <span>待审核 <Tag color="warning" className="ml-1">{stats.pending}</Tag></span> },
-    { key: 'needs_revision', label: <span>需调整 <Tag color="error" className="ml-1">{stats.needs_revision}</Tag></span> },
-    { key: 'approved', label: <span>已通过 <Tag color="success" className="ml-1">{stats.approved}</Tag></span> },
-    { key: 'draft', label: <span>草稿 <Tag color="default" className="ml-1">{stats.draft}</Tag></span> },
-    { key: 'all', label: <span>全部 <Tag className="ml-1">{stats.all}</Tag></span> }
-  ];
+    {
+      key: 'pending',
+      label: (
+        <span>
+          待审核{' '}
+          <Tag color="warning" className="ml-1">
+            {stats.pending}
+          </Tag>
+        </span>
+      ),
+    },
+    {
+      key: 'needs_revision',
+      label: (
+        <span>
+          需调整{' '}
+          <Tag color="error" className="ml-1">
+            {stats.needs_revision}
+          </Tag>
+        </span>
+      ),
+    },
+    {
+      key: 'approved',
+      label: (
+        <span>
+          已通过{' '}
+          <Tag color="success" className="ml-1">
+            {stats.approved}
+          </Tag>
+        </span>
+      ),
+    },
+    {
+      key: 'draft',
+      label: (
+        <span>
+          草稿{' '}
+          <Tag color="default" className="ml-1">
+            {stats.draft}
+          </Tag>
+        </span>
+      ),
+    },
+    {
+      key: 'all',
+      label: (
+        <span>
+          全部 <Tag className="ml-1">{stats.all}</Tag>
+        </span>
+      ),
+    },
+  ]
 
   const columns = [
     {
@@ -79,14 +130,14 @@ export default function AdvisorReview() {
           <p className="font-medium text-gray-800 m-0">{name}</p>
           <p className="text-xs text-gray-500 m-0">{record.majorInfo.majorName}</p>
         </div>
-      )
+      ),
     },
     {
       title: '方案编号',
       dataIndex: 'id',
       key: 'id',
       width: 180,
-      render: (id: string) => <span className="font-mono text-sm text-gray-600">{id}</span>
+      render: (id: string) => <span className="font-mono text-sm text-gray-600">{id}</span>,
     },
     {
       title: '项目组合',
@@ -99,14 +150,14 @@ export default function AdvisorReview() {
             总学分 <span className="font-bold text-primary-600">{record.totalCredits}</span>
           </p>
         </div>
-      )
+      ),
     },
     {
       title: '冲突警告',
       dataIndex: 'detectedConflicts',
       key: 'conflicts',
       width: 120,
-      render: (conflicts: StudentPlan['detectedConflicts']) => (
+      render: (conflicts: StudentPlan['detectedConflicts']) =>
         conflicts.totalWarnings > 0 ? (
           <Tag color="warning" icon={<Clock size={12} />}>
             {conflicts.totalWarnings} 项警告
@@ -115,15 +166,14 @@ export default function AdvisorReview() {
           <Tag color="success" icon={<CheckCircle size={12} />}>
             无冲突
           </Tag>
-        )
-      )
+        ),
     },
     {
       title: '状态',
       dataIndex: 'status',
       key: 'status',
       width: 120,
-      render: (status: PlanStatus) => <StatusBadge status={status} />
+      render: (status: PlanStatus) => <StatusBadge status={status} />,
     },
     {
       title: '提交时间',
@@ -134,7 +184,7 @@ export default function AdvisorReview() {
         <span className="text-sm text-gray-500">
           {date ? dayjs(date).format('YYYY-MM-DD HH:mm') : '-'}
         </span>
-      )
+      ),
     },
     {
       title: '操作',
@@ -151,9 +201,9 @@ export default function AdvisorReview() {
             {record.status === 'pending' ? '审核' : '查看'}
           </Button>
         </Space>
-      )
-    }
-  ];
+      ),
+    },
+  ]
 
   return (
     <Layout>
@@ -161,9 +211,7 @@ export default function AdvisorReview() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-display font-bold text-gray-800 m-0">方案审核</h1>
-            <p className="text-sm text-gray-500 mt-1 m-0">
-              审核学生提交的跨学科学习规划方案
-            </p>
+            <p className="text-sm text-gray-500 mt-1 m-0">审核学生提交的跨学科学习规划方案</p>
           </div>
         </div>
 
@@ -237,7 +285,7 @@ export default function AdvisorReview() {
                 onChange={setFilterDept}
                 style={{ width: 200 }}
                 allowClear
-                options={departments.map(d => ({ label: d, value: d }))}
+                options={departments.map((d) => ({ label: d, value: d }))}
               />
             </div>
           </div>
@@ -249,11 +297,11 @@ export default function AdvisorReview() {
             pagination={{
               pageSize: 10,
               showSizeChanger: false,
-              showTotal: (total) => `共 ${total} 条记录`
+              showTotal: (total) => `共 ${total} 条记录`,
             }}
           />
         </Card>
       </div>
     </Layout>
-  );
+  )
 }

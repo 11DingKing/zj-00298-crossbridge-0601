@@ -1,21 +1,11 @@
 [
   {
     "studentId": "U1",
-    "interests": [
-      "finance",
-      "ai",
-      "data"
-    ],
+    "interests": ["finance", "ai", "data"],
     "maxAdditionalCredits": 80,
-    "preferredSemesters": [
-      5,
-      6
-    ],
+    "preferredSemesters": [5, 6],
     "avoidWeekends": false,
-    "preferredProjectTypes": [
-      "double_degree",
-      "micro_major"
-    ],
+    "preferredProjectTypes": ["double_degree", "micro_major"],
     "updatedAt": "2026-06-10T08:00:00Z"
   }
 ]

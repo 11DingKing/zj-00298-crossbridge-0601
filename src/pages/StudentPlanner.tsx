@@ -1,31 +1,17 @@
-import { useState, useMemo, useEffect, useRef } from "react";
-import {
-  Tabs,
-  Button,
-  Space,
-  Modal,
-  message,
-  Spin,
-  Divider,
-  Tag,
-  Alert,
-} from "antd";
-import { Save, Send, RotateCcw, AlertTriangle, Sparkles } from "lucide-react";
-import { useStore } from "../store/useStore";
-import Layout from "../components/Layout";
-import MajorInfoCard from "../components/MajorInfoCard";
-import ProjectCard from "../components/ProjectCard";
-import CalculationPanel from "../components/CalculationPanel";
-import StatusBadge from "../components/StatusBadge";
-import StatusTimeline from "../components/StatusTimeline";
-import PreferenceForm from "../components/PreferenceForm";
-import RecommendationList from "../components/RecommendationList";
-import { PROJECT_TYPE_NAMES } from "../../shared/types";
-import type {
-  ProjectType,
-  RecommendedPlan,
-  StudentPreference,
-} from "../../shared/types";
+import { useState, useMemo, useEffect, useRef } from 'react'
+import { Tabs, Button, Space, Modal, message, Spin, Divider, Tag, Alert } from 'antd'
+import { Save, Send, RotateCcw, AlertTriangle, Sparkles } from 'lucide-react'
+import { useStore } from '../store/useStore'
+import Layout from '../components/Layout'
+import MajorInfoCard from '../components/MajorInfoCard'
+import ProjectCard from '../components/ProjectCard'
+import CalculationPanel from '../components/CalculationPanel'
+import StatusBadge from '../components/StatusBadge'
+import StatusTimeline from '../components/StatusTimeline'
+import PreferenceForm from '../components/PreferenceForm'
+import RecommendationList from '../components/RecommendationList'
+import { PROJECT_TYPE_NAMES } from '../../shared/types'
+import type { ProjectType, RecommendedPlan, StudentPreference } from '../../shared/types'
 
 export default function StudentPlanner() {
   const {
@@ -53,163 +39,148 @@ export default function StudentPlanner() {
     stopPlanPolling,
     refreshCurrentPlan,
     lastPlanUpdateTime,
-  } = useStore();
+  } = useStore()
 
-  const previousPlanStatusRef = useRef<string | null>(null);
-  const previousAdvisorFeedbackRef = useRef<string | undefined>(undefined);
+  const previousPlanStatusRef = useRef<string | null>(null)
+  const previousAdvisorFeedbackRef = useRef<string | undefined>(undefined)
 
   useEffect(() => {
-    if (currentUser?.role === "student") {
-      startPlanPolling(10000);
+    if (currentUser?.role === 'student') {
+      startPlanPolling(10000)
     }
     return () => {
-      stopPlanPolling();
-    };
-  }, [currentUser?.role, startPlanPolling, stopPlanPolling]);
+      stopPlanPolling()
+    }
+  }, [currentUser?.role, startPlanPolling, stopPlanPolling])
 
   useEffect(() => {
     if (currentPlan) {
-      const prevStatus = previousPlanStatusRef.current;
-      const prevFeedback = previousAdvisorFeedbackRef.current;
+      const prevStatus = previousPlanStatusRef.current
+      const prevFeedback = previousAdvisorFeedbackRef.current
 
       if (prevStatus && prevStatus !== currentPlan.status) {
         const statusText = {
-          draft: "草稿",
-          pending: "待审核",
-          needs_revision: "需调整",
-          approved: "已通过",
-        }[currentPlan.status];
-        message.info(`方案状态已更新：${statusText}`);
+          draft: '草稿',
+          pending: '待审核',
+          needs_revision: '需调整',
+          approved: '已通过',
+        }[currentPlan.status]
+        message.info(`方案状态已更新：${statusText}`)
       }
 
-      if (
-        prevFeedback !== currentPlan.advisorFeedback &&
-        currentPlan.advisorFeedback
-      ) {
-        message.info("导师有新的审核意见，请查看");
+      if (prevFeedback !== currentPlan.advisorFeedback && currentPlan.advisorFeedback) {
+        message.info('导师有新的审核意见，请查看')
       }
 
-      previousPlanStatusRef.current = currentPlan.status;
-      previousAdvisorFeedbackRef.current = currentPlan.advisorFeedback;
+      previousPlanStatusRef.current = currentPlan.status
+      previousAdvisorFeedbackRef.current = currentPlan.advisorFeedback
     }
-  }, [currentPlan]);
+  }, [currentPlan])
 
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
   const projectsByType = useMemo(() => {
     const grouped: Record<ProjectType, typeof projects> = {
       double_degree: [],
       minor: [],
       micro_major: [],
-    };
+    }
 
     projects.forEach((project) => {
-      grouped[project.type].push(project);
-    });
+      grouped[project.type].push(project)
+    })
 
-    return grouped;
-  }, [projects]);
+    return grouped
+  }, [projects])
 
   const myPlans = useMemo(() => {
-    return useStore
-      .getState()
-      .plans.filter((p) => p.studentId === currentUser?.id);
-  }, [currentUser?.id]);
+    return useStore.getState().plans.filter((p) => p.studentId === currentUser?.id)
+  }, [currentUser?.id])
 
-  const [recommendedProjectIds, setRecommendedProjectIds] = useState<string[]>(
-    [],
-  );
-  const [currentRecommendationId, setCurrentRecommendationId] = useState<
-    string | null
-  >(null);
-  const [activeTab, setActiveTab] = useState<string>("manual");
+  const [recommendedProjectIds, setRecommendedProjectIds] = useState<string[]>([])
+  const [currentRecommendationId, setCurrentRecommendationId] = useState<string | null>(null)
+  const [activeTab, setActiveTab] = useState<string>('manual')
 
   const handleProjectToggle = async (projectId: string, checked: boolean) => {
-    await toggleProject(projectId);
-  };
+    await toggleProject(projectId)
+  }
 
   const handleGenerateRecommendations = async (
-    preferences: Omit<StudentPreference, "studentId" | "updatedAt">,
+    preferences: Omit<StudentPreference, 'studentId' | 'updatedAt'>,
   ) => {
     try {
-      await generateRecommendations(preferences);
-      message.success(`为您生成了 ${recommendations.length} 个推荐方案`);
-      setActiveTab("recommendations");
+      await generateRecommendations(preferences)
+      message.success(`为您生成了 ${recommendations.length} 个推荐方案`)
+      setActiveTab('recommendations')
     } catch (error: any) {
-      message.error(error.message || "生成推荐方案失败");
+      message.error(error.message || '生成推荐方案失败')
     }
-  };
+  }
 
-  const handleSelectRecommendation = async (
-    recommendation: RecommendedPlan,
-  ) => {
-    setRecommendedProjectIds([...recommendation.projectIds]);
-    setCurrentRecommendationId(recommendation.id);
-    await selectRecommendation(recommendation);
-    setActiveTab("manual");
-    message.success("已应用推荐方案，您可以继续微调");
-  };
+  const handleSelectRecommendation = async (recommendation: RecommendedPlan) => {
+    setRecommendedProjectIds([...recommendation.projectIds])
+    setCurrentRecommendationId(recommendation.id)
+    await selectRecommendation(recommendation)
+    setActiveTab('manual')
+    message.success('已应用推荐方案，您可以继续微调')
+  }
 
   const handleResetWithClearRecommendations = () => {
     Modal.confirm({
-      title: "确认重置",
-      content: "确定要清空所有选择吗？",
-      okText: "确定",
-      cancelText: "取消",
+      title: '确认重置',
+      content: '确定要清空所有选择吗？',
+      okText: '确定',
+      cancelText: '取消',
       onOk: () => {
-        clearSelection();
-        clearRecommendations();
-        setRecommendedProjectIds([]);
-        setCurrentRecommendationId(null);
-        message.info("已重置选择");
+        clearSelection()
+        clearRecommendations()
+        setRecommendedProjectIds([])
+        setCurrentRecommendationId(null)
+        message.info('已重置选择')
       },
-    });
-  };
+    })
+  }
 
   const handleSaveDraft = async () => {
     try {
-      const planId = await saveDraft();
-      message.success(`草稿已保存，方案ID：${planId}`);
-      await loadPlan(planId);
+      const planId = await saveDraft()
+      message.success(`草稿已保存，方案ID：${planId}`)
+      await loadPlan(planId)
     } catch (error: any) {
-      message.error(error.message);
+      message.error(error.message)
     }
-  };
+  }
 
   const handleSubmitConfirm = async () => {
-    setSubmitting(true);
+    setSubmitting(true)
     try {
-      const planId = await submitPlan();
+      const planId = await submitPlan()
 
       if (currentRecommendationId && recommendedProjectIds.length > 0) {
-        const finalProjectIds = [...selectedProjectIds];
-        const recommendedSet = new Set(recommendedProjectIds);
-        const finalSet = new Set(finalProjectIds);
+        const finalProjectIds = [...selectedProjectIds]
+        const recommendedSet = new Set(recommendedProjectIds)
+        const finalSet = new Set(finalProjectIds)
 
         const isSame =
           recommendedSet.size === finalSet.size &&
-          [...recommendedSet].every((id) => finalSet.has(id));
+          [...recommendedSet].every((id) => finalSet.has(id))
 
-        const addedProjects = finalProjectIds.filter(
-          (id) => !recommendedSet.has(id),
-        );
-        const removedProjects = recommendedProjectIds.filter(
-          (id) => !finalSet.has(id),
-        );
+        const addedProjects = finalProjectIds.filter((id) => !recommendedSet.has(id))
+        const removedProjects = recommendedProjectIds.filter((id) => !finalSet.has(id))
 
-        let modificationDetails: string | undefined;
+        let modificationDetails: string | undefined
         if (addedProjects.length > 0 || removedProjects.length > 0) {
           const addedNames = addedProjects
             .map((id) => projects.find((p) => p.id === id)?.name)
-            .filter(Boolean);
+            .filter(Boolean)
           const removedNames = removedProjects
             .map((id) => projects.find((p) => p.id === id)?.name)
-            .filter(Boolean);
+            .filter(Boolean)
           modificationDetails = JSON.stringify({
             added: addedNames,
             removed: removedNames,
-          });
+          })
         }
 
         await recordAdoption(
@@ -218,110 +189,106 @@ export default function StudentPlanner() {
           finalProjectIds,
           planId,
           modificationDetails,
-        );
+        )
       }
 
-      message.success(`方案已提交审核，方案ID：${planId}`);
-      await loadPlan(planId);
-      setShowConfirmModal(false);
+      message.success(`方案已提交审核，方案ID：${planId}`)
+      await loadPlan(planId)
+      setShowConfirmModal(false)
     } catch (error: any) {
-      message.error(error.message);
+      message.error(error.message)
     } finally {
-      setSubmitting(false);
+      setSubmitting(false)
     }
-  };
+  }
 
   const handleSubmit = () => {
     if (!currentCalculation) {
-      message.warning("请先选择项目");
-      return;
+      message.warning('请先选择项目')
+      return
     }
 
-    const { conflicts } = currentCalculation;
+    const { conflicts } = currentCalculation
 
     if (conflicts.creditOverload.length > 0) {
-      message.warning("存在学期学分超载，请调整后再提交");
-      return;
+      message.warning('存在学期学分超载，请调整后再提交')
+      return
     }
 
     if (conflicts.timeConflicts.length > 0) {
       Modal.confirm({
-        title: "存在时间冲突",
+        title: '存在时间冲突',
         content: `检测到 ${conflicts.timeConflicts.length} 项时间冲突，确定要继续提交吗？`,
-        okText: "继续提交",
-        cancelText: "返回调整",
+        okText: '继续提交',
+        cancelText: '返回调整',
         onOk: () => {
-          setShowConfirmModal(true);
+          setShowConfirmModal(true)
         },
-      });
-      return;
+      })
+      return
     }
 
     if (conflicts.duplicateCourses.length > 0) {
       Modal.confirm({
-        title: "存在重复课程",
+        title: '存在重复课程',
         content: `检测到 ${conflicts.duplicateCourses.length} 门重复课程，确定要继续提交吗？`,
-        okText: "继续提交",
-        cancelText: "返回调整",
+        okText: '继续提交',
+        cancelText: '返回调整',
         onOk: () => {
-          setShowConfirmModal(true);
+          setShowConfirmModal(true)
         },
-      });
-      return;
+      })
+      return
     }
 
-    setShowConfirmModal(true);
-  };
+    setShowConfirmModal(true)
+  }
 
   const handleReset = () => {
     Modal.confirm({
-      title: "确认重置",
-      content: "确定要清空所有选择吗？",
-      okText: "确定",
-      cancelText: "取消",
+      title: '确认重置',
+      content: '确定要清空所有选择吗？',
+      okText: '确定',
+      cancelText: '取消',
       onOk: () => {
-        clearSelection();
-        message.info("已重置选择");
+        clearSelection()
+        message.info('已重置选择')
       },
-    });
-  };
+    })
+  }
 
-  const projectTabItems = (Object.keys(projectsByType) as ProjectType[]).map(
-    (type) => ({
-      key: type,
-      label: (
-        <span className="flex items-center gap-2">
-          {PROJECT_TYPE_NAMES[type]}
-          <Tag color="blue" className="m-0">
-            {projectsByType[type].length}个
-          </Tag>
-        </span>
-      ),
-      children: (
-        <div className="space-y-4">
-          {projectsByType[type].map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              selected={selectedProjectIds.includes(project.id)}
-              onChange={(checked) => handleProjectToggle(project.id, checked)}
-            />
-          ))}
-        </div>
-      ),
-    }),
-  );
+  const projectTabItems = (Object.keys(projectsByType) as ProjectType[]).map((type) => ({
+    key: type,
+    label: (
+      <span className="flex items-center gap-2">
+        {PROJECT_TYPE_NAMES[type]}
+        <Tag color="blue" className="m-0">
+          {projectsByType[type].length}个
+        </Tag>
+      </span>
+    ),
+    children: (
+      <div className="space-y-4">
+        {projectsByType[type].map((project) => (
+          <ProjectCard
+            key={project.id}
+            project={project}
+            selected={selectedProjectIds.includes(project.id)}
+            onChange={(checked) => handleProjectToggle(project.id, checked)}
+          />
+        ))}
+      </div>
+    ),
+  }))
 
   const mainTabItems = [
     {
-      key: "manual",
+      key: 'manual',
       label: <span className="flex items-center gap-2">手动选择</span>,
       children: (
         <div className="glass-card border-0 overflow-hidden">
           <div className="p-6 pb-0">
-            <h2 className="text-xl font-display font-bold text-gray-800 m-0 mb-2">
-              可选项目
-            </h2>
+            <h2 className="text-xl font-display font-bold text-gray-800 m-0 mb-2">可选项目</h2>
             <p className="text-sm text-gray-500 m-0">
               勾选你想要修读的项目，系统将实时计算学分负担和课程冲突
             </p>
@@ -336,7 +303,7 @@ export default function StudentPlanner() {
       ),
     },
     {
-      key: "recommendations",
+      key: 'recommendations',
       label: (
         <span className="flex items-center gap-2">
           <Sparkles size={16} className="text-amber-500" />
@@ -374,11 +341,11 @@ export default function StudentPlanner() {
         </div>
       ),
     },
-  ];
+  ]
 
   const selectedProjectsNames = selectedProjectIds
     .map((id) => projects.find((p) => p.id === id)?.name)
-    .filter(Boolean);
+    .filter(Boolean)
 
   if (!majorInfo) {
     return (
@@ -387,7 +354,7 @@ export default function StudentPlanner() {
           <Spin size="large" />
         </div>
       </Layout>
-    );
+    )
   }
 
   return (
@@ -404,10 +371,7 @@ export default function StudentPlanner() {
             </p>
           </div>
           <Space>
-            <Button
-              icon={<RotateCcw size={16} />}
-              onClick={handleResetWithClearRecommendations}
-            >
+            <Button icon={<RotateCcw size={16} />} onClick={handleResetWithClearRecommendations}>
               重置选择
             </Button>
             <Button
@@ -434,9 +398,7 @@ export default function StudentPlanner() {
         {selectedProjectIds.length > 0 && (
           <div className="bg-white/80 backdrop-blur rounded-xl p-4 mb-6 border border-gray-200">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-sm font-medium text-gray-600">
-                已选择：
-              </span>
+              <span className="text-sm font-medium text-gray-600">已选择：</span>
               {selectedProjectsNames.map((name, idx) => (
                 <Tag key={idx} color="primary" className="m-0">
                   {name}
@@ -449,14 +411,8 @@ export default function StudentPlanner() {
         {currentPlan && (
           <div className="glass-card p-6 mb-6 border-0">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-display font-semibold text-gray-800 m-0">
-                当前方案
-              </h3>
-              <Button
-                size="small"
-                onClick={refreshCurrentPlan}
-                loading={isLoading}
-              >
+              <h3 className="text-lg font-display font-semibold text-gray-800 m-0">当前方案</h3>
+              <Button size="small" onClick={refreshCurrentPlan} loading={isLoading}>
                 刷新
               </Button>
             </div>
@@ -465,7 +421,7 @@ export default function StudentPlanner() {
                 <p className="text-sm text-gray-500 mb-2">方案状态</p>
                 <StatusBadge status={currentPlan.status} />
                 <p className="text-xs text-gray-400 mt-2">
-                  版本 v{currentPlan.version} · 创建于{" "}
+                  版本 v{currentPlan.version} · 创建于{' '}
                   {new Date(currentPlan.createdAt).toLocaleDateString()}
                 </p>
                 {lastPlanUpdateTime && (
@@ -481,20 +437,10 @@ export default function StudentPlanner() {
 
             {currentPlan.advisorFeedback && (
               <div className="mt-4 pt-4 border-t border-gray-200">
-                <p className="text-sm font-medium text-gray-700 mb-2">
-                  导师审核意见：
-                </p>
+                <p className="text-sm font-medium text-gray-700 mb-2">导师审核意见：</p>
                 <Alert
-                  type={
-                    currentPlan.status === "needs_revision"
-                      ? "warning"
-                      : "success"
-                  }
-                  message={
-                    currentPlan.status === "needs_revision"
-                      ? "需调整"
-                      : "审核通过"
-                  }
+                  type={currentPlan.status === 'needs_revision' ? 'warning' : 'success'}
+                  message={currentPlan.status === 'needs_revision' ? '需调整' : '审核通过'}
                   description={currentPlan.advisorFeedback}
                   showIcon
                 />
@@ -545,9 +491,7 @@ export default function StudentPlanner() {
         <div className="space-y-4">
           <p className="text-gray-600">你即将提交以下规划方案供导师审核：</p>
           <div className="bg-gray-50 rounded-lg p-4">
-            <p className="text-sm font-medium text-gray-700 mb-2">
-              已选择项目：
-            </p>
+            <p className="text-sm font-medium text-gray-700 mb-2">已选择项目：</p>
             <ul className="text-sm text-gray-600 space-y-1">
               {selectedProjectsNames.map((name, idx) => (
                 <li key={idx}>• {name}</li>
@@ -568,5 +512,5 @@ export default function StudentPlanner() {
         </div>
       </Modal>
     </Layout>
-  );
+  )
 }

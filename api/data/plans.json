@@ -74,10 +74,7 @@
         }
       ]
     },
-    "selectedProjects": [
-      "P1",
-      "P5"
-    ],
+    "selectedProjects": ["P1", "P5"],
     "totalCredits": 163,
     "estimatedSemesterCredits": {
       "5": 15,
@@ -153,9 +150,7 @@
         }
       ]
     },
-    "selectedProjects": [
-      "P3"
-    ],
+    "selectedProjects": ["P3"],
     "totalCredits": 108,
     "estimatedSemesterCredits": {
       "5": 12,

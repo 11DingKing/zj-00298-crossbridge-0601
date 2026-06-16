@@ -1,50 +1,60 @@
-import { Card, Progress, Collapse } from 'antd';
-import { GraduationCap, BookMarked, Clock, Target } from 'lucide-react';
-import type { StudentMajorInfo } from '../../shared/types';
-import { DAY_OF_WEEK_NAMES } from '../../shared/types';
-import { MAJOR_REQUIRED_COURSES } from '../data/mockData';
+import { Card, Progress, Collapse } from 'antd'
+import { GraduationCap, BookMarked, Clock, Target } from 'lucide-react'
+import type { StudentMajorInfo } from '../../shared/types'
+import { DAY_OF_WEEK_NAMES } from '../../shared/types'
+import { MAJOR_REQUIRED_COURSES } from '../data/mockData'
 
 interface MajorInfoCardProps {
-  majorInfo: StudentMajorInfo;
+  majorInfo: StudentMajorInfo
 }
 
 export default function MajorInfoCard({ majorInfo }: MajorInfoCardProps) {
-  const progress = (majorInfo.completedCredits / majorInfo.totalRequiredCredits) * 100;
-  const remainingCredits = majorInfo.totalRequiredCredits - majorInfo.completedCredits;
+  const progress = (majorInfo.completedCredits / majorInfo.totalRequiredCredits) * 100
+  const remainingCredits = majorInfo.totalRequiredCredits - majorInfo.completedCredits
 
-  const completedCourseItems = majorInfo.completedCourses.map(course => ({
+  const completedCourseItems = majorInfo.completedCourses.map((course) => ({
     key: course.id,
     label: (
       <div className="flex items-center justify-between w-full">
         <span>{course.name}</span>
-        <span className="text-sm text-gray-500">{course.code} · {course.credits}学分</span>
+        <span className="text-sm text-gray-500">
+          {course.code} · {course.credits}学分
+        </span>
       </div>
     ),
     children: (
       <div className="pl-4 text-sm text-gray-600 space-y-1">
         <p>开课学院：{course.department}</p>
-        <p>修读学期：第{course.semester}学期 · {DAY_OF_WEEK_NAMES[course.dayOfWeek]} {course.timeSlot}</p>
+        <p>
+          修读学期：第{course.semester}学期 · {DAY_OF_WEEK_NAMES[course.dayOfWeek]}{' '}
+          {course.timeSlot}
+        </p>
       </div>
-    )
-  }));
+    ),
+  }))
 
-  const upcomingCourseItems = MAJOR_REQUIRED_COURSES
-    .filter(c => c.semester >= majorInfo.currentSemester)
-    .map(course => ({
-      key: course.id,
-      label: (
-        <div className="flex items-center justify-between w-full">
-          <span className="text-primary-700">{course.name}</span>
-          <span className="text-sm text-primary-500">{course.code} · {course.credits}学分</span>
-        </div>
-      ),
-      children: (
-        <div className="pl-4 text-sm text-gray-600 space-y-1">
-          <p>开课学院：{course.department}</p>
-          <p>修读学期：第{course.semester}学期 · {DAY_OF_WEEK_NAMES[course.dayOfWeek]} {course.timeSlot}</p>
-        </div>
-      )
-    }));
+  const upcomingCourseItems = MAJOR_REQUIRED_COURSES.filter(
+    (c) => c.semester >= majorInfo.currentSemester,
+  ).map((course) => ({
+    key: course.id,
+    label: (
+      <div className="flex items-center justify-between w-full">
+        <span className="text-primary-700">{course.name}</span>
+        <span className="text-sm text-primary-500">
+          {course.code} · {course.credits}学分
+        </span>
+      </div>
+    ),
+    children: (
+      <div className="pl-4 text-sm text-gray-600 space-y-1">
+        <p>开课学院：{course.department}</p>
+        <p>
+          修读学期：第{course.semester}学期 · {DAY_OF_WEEK_NAMES[course.dayOfWeek]}{' '}
+          {course.timeSlot}
+        </p>
+      </div>
+    ),
+  }))
 
   return (
     <Card className="glass-card border-0 overflow-hidden">
@@ -114,7 +124,7 @@ export default function MajorInfoCard({ majorInfo }: MajorInfoCardProps) {
                   已修课程 ({majorInfo.completedCourses.length}门)
                 </span>
               ),
-              children: <Collapse ghost items={completedCourseItems} />
+              children: <Collapse ghost items={completedCourseItems} />,
             },
             {
               key: 'upcoming',
@@ -123,11 +133,11 @@ export default function MajorInfoCard({ majorInfo }: MajorInfoCardProps) {
                   待修主修课程 ({upcomingCourseItems.length}门)
                 </span>
               ),
-              children: <Collapse ghost items={upcomingCourseItems} />
-            }
+              children: <Collapse ghost items={upcomingCourseItems} />,
+            },
           ]}
         />
       </div>
     </Card>
-  );
+  )
 }

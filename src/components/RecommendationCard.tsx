@@ -1,4 +1,4 @@
-import { Card, Tag, Progress, Button, Space, Tooltip, Divider, Badge } from "antd";
+import { Card, Tag, Progress, Button, Space, Tooltip, Divider, Badge } from 'antd'
 import {
   Trophy,
   Clock,
@@ -11,21 +11,21 @@ import {
   Target,
   Award,
   TrendingUp,
-} from "lucide-react";
-import type { RecommendedPlan } from "../../shared/types";
+} from 'lucide-react'
+import type { RecommendedPlan } from '../../shared/types'
 import {
   PROJECT_TYPE_NAMES,
   CONFLICT_RISK_LEVEL_NAMES,
   CONFLICT_RISK_COLORS,
   DAY_OF_WEEK_NAMES,
-} from "../../shared/types";
+} from '../../shared/types'
 
 interface RecommendationCardProps {
-  recommendation: RecommendedPlan;
-  onSelect: (recommendation: RecommendedPlan) => void;
-  onViewDetails?: (recommendation: RecommendedPlan) => void;
-  selected?: boolean;
-  disabled?: boolean;
+  recommendation: RecommendedPlan
+  onSelect: (recommendation: RecommendedPlan) => void
+  onViewDetails?: (recommendation: RecommendedPlan) => void
+  selected?: boolean
+  disabled?: boolean
 }
 
 const sourceIconMap: Record<string, React.ReactNode> = {
@@ -33,14 +33,14 @@ const sourceIconMap: Record<string, React.ReactNode> = {
   interest_match: <Target size={14} />,
   advisor_preference: <Award size={14} />,
   popular: <TrendingUp size={14} />,
-};
+}
 
 const sourceNameMap: Record<string, string> = {
-  system: "系统推荐",
-  interest_match: "兴趣匹配",
-  advisor_preference: "导师偏好",
-  popular: "热门选择",
-};
+  system: '系统推荐',
+  interest_match: '兴趣匹配',
+  advisor_preference: '导师偏好',
+  popular: '热门选择',
+}
 
 export default function RecommendationCard({
   recommendation,
@@ -64,7 +64,7 @@ export default function RecommendationCard({
     similarStudentCount,
     conflicts,
     estimatedSemesterCredits,
-  } = recommendation;
+  } = recommendation
 
   const getRankBadge = () => {
     if (rank === 1) {
@@ -79,28 +79,23 @@ export default function RecommendationCard({
         >
           <></>
         </Badge.Ribbon>
-      );
+      )
     }
     if (rank === 2 || rank === 3) {
       return (
-        <Badge.Ribbon
-          text={`推荐 #${rank}`}
-          color="#60a5fa"
-        >
+        <Badge.Ribbon text={`推荐 #${rank}`} color="#60a5fa">
           <></>
         </Badge.Ribbon>
-      );
+      )
     }
-    return null;
-  };
+    return null
+  }
 
   return (
     <Card
       className={`relative transition-all duration-300 ${
-        selected
-          ? "ring-2 ring-primary-500 shadow-lg"
-          : "hover:shadow-md"
-      } ${disabled ? "opacity-60" : ""}`}
+        selected ? 'ring-2 ring-primary-500 shadow-lg' : 'hover:shadow-md'
+      } ${disabled ? 'opacity-60' : ''}`}
       styles={{ body: { padding: 0 } }}
     >
       {getRankBadge()}
@@ -112,13 +107,7 @@ export default function RecommendationCard({
               {projectTypes.map((type, idx) => (
                 <Tag
                   key={idx}
-                  color={
-                    type === "double_degree"
-                      ? "purple"
-                      : type === "minor"
-                      ? "blue"
-                      : "green"
-                  }
+                  color={type === 'double_degree' ? 'purple' : type === 'minor' ? 'blue' : 'green'}
                 >
                   {PROJECT_TYPE_NAMES[type]}
                 </Tag>
@@ -133,16 +122,11 @@ export default function RecommendationCard({
                 {CONFLICT_RISK_LEVEL_NAMES[conflictRiskLevel]}
               </Tag>
             </div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-1">
-              {projectNames.join(" + ")}
-            </h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-1">{projectNames.join(' + ')}</h3>
             <div className="flex items-center gap-2 flex-wrap">
               {sources.map((source, idx) => (
                 <Tooltip key={idx} title={sourceNameMap[source]}>
-                  <Tag
-                    icon={sourceIconMap[source]}
-                    className="m-0"
-                  >
+                  <Tag icon={sourceIconMap[source]} className="m-0">
                     {sourceNameMap[source]}
                   </Tag>
                 </Tooltip>
@@ -157,17 +141,12 @@ export default function RecommendationCard({
                 percent={Math.round(score.totalScore)}
                 size={64}
                 strokeColor={{
-                  "0%": "#60a5fa",
-                  "100%": "#1e3a8a",
+                  '0%': '#60a5fa',
+                  '100%': '#1e3a8a',
                 }}
-                format={(percent) => (
-                  <span className="text-xs font-bold">{percent}</span>
-                )}
+                format={(percent) => <span className="text-xs font-bold">{percent}</span>}
               />
-              <Star
-                className="absolute top-0 right-0 text-amber-400 fill-amber-400"
-                size={16}
-              />
+              <Star className="absolute top-0 right-0 text-amber-400 fill-amber-400" size={16} />
             </div>
             <p className="text-xs text-gray-500 mt-1">综合评分</p>
           </div>
@@ -175,15 +154,11 @@ export default function RecommendationCard({
 
         <div className="grid grid-cols-3 gap-3 mb-4">
           <div className="bg-blue-50 rounded-lg p-3 text-center">
-            <p className="text-2xl font-bold text-blue-600">
-              {additionalCredits}
-            </p>
+            <p className="text-2xl font-bold text-blue-600">{additionalCredits}</p>
             <p className="text-xs text-gray-500">额外学分</p>
           </div>
           <div className="bg-green-50 rounded-lg p-3 text-center">
-            <p className="text-2xl font-bold text-green-600">
-              {estimatedCompletionSemester}
-            </p>
+            <p className="text-2xl font-bold text-green-600">{estimatedCompletionSemester}</p>
             <p className="text-xs text-gray-500">完成学期</p>
           </div>
           <div className="bg-amber-50 rounded-lg p-3 text-center">
@@ -202,14 +177,9 @@ export default function RecommendationCard({
             <span className="font-medium">{maxSemesterCredits} 学分</span>
           </div>
           <Progress
-            percent={Math.min(
-              (maxSemesterCredits / 25) * 100,
-              100,
-            )}
+            percent={Math.min((maxSemesterCredits / 25) * 100, 100)}
             showInfo={false}
-            strokeColor={
-              maxSemesterCredits > 25 ? "#ef4444" : "#10b981"
-            }
+            strokeColor={maxSemesterCredits > 25 ? '#ef4444' : '#10b981'}
             strokeWidth={6}
           />
         </div>
@@ -219,14 +189,8 @@ export default function RecommendationCard({
             <ThumbsUp size={14} className="text-primary-500" /> 推荐理由
           </p>
           {reasons.slice(0, 3).map((reason, idx) => (
-            <div
-              key={idx}
-              className="flex items-start gap-2 text-sm text-gray-600"
-            >
-              <CheckCircle
-                size={14}
-                className="text-green-500 mt-0.5 flex-shrink-0"
-              />
+            <div key={idx} className="flex items-start gap-2 text-sm text-gray-600">
+              <CheckCircle size={14} className="text-green-500 mt-0.5 flex-shrink-0" />
               <span>{reason}</span>
             </div>
           ))}
@@ -238,9 +202,7 @@ export default function RecommendationCard({
               <AlertTriangle size={14} /> 注意事项
             </p>
             {conflicts.timeConflicts.length > 0 && (
-              <p className="text-xs text-amber-700">
-                {conflicts.timeConflicts.length} 处时间冲突
-              </p>
+              <p className="text-xs text-amber-700">{conflicts.timeConflicts.length} 处时间冲突</p>
             )}
             {conflicts.creditOverload.length > 0 && (
               <p className="text-xs text-amber-700">
@@ -268,10 +230,7 @@ export default function RecommendationCard({
               {Object.entries(estimatedSemesterCredits)
                 .sort(([a], [b]) => parseInt(a) - parseInt(b))
                 .map(([semester, credits]) => (
-                  <Tooltip
-                    key={semester}
-                    title={`第${semester}学期: ${credits}学分`}
-                  >
+                  <Tooltip key={semester} title={`第${semester}学期: ${credits}学分`}>
                     <div
                       className="flex-1 bg-primary-100 rounded-t transition-all hover:bg-primary-200"
                       style={{
@@ -288,11 +247,7 @@ export default function RecommendationCard({
       <Divider className="my-0" />
 
       <div className="p-3 flex items-center justify-between">
-        <Button
-          type="default"
-          size="small"
-          onClick={() => onViewDetails?.(recommendation)}
-        >
+        <Button type="default" size="small" onClick={() => onViewDetails?.(recommendation)}>
           查看详情
         </Button>
         <Space>
@@ -308,5 +263,5 @@ export default function RecommendationCard({
         </Space>
       </div>
     </Card>
-  );
+  )
 }

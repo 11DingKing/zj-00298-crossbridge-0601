@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react'
 import {
   Empty,
   Spin,
@@ -13,7 +13,7 @@ import {
   Tabs,
   Space,
   Button,
-} from "antd";
+} from 'antd'
 import {
   Sparkles,
   Info,
@@ -22,28 +22,24 @@ import {
   CheckCircle,
   XCircle,
   TrendingUp,
-} from "lucide-react";
-import type {
-  RecommendedPlan,
-  TimeConflict,
-  CreditOverload,
-} from "../../shared/types";
+} from 'lucide-react'
+import type { RecommendedPlan, TimeConflict, CreditOverload } from '../../shared/types'
 import {
   PROJECT_TYPE_NAMES,
   CONFLICT_RISK_LEVEL_NAMES,
   CONFLICT_RISK_COLORS,
   DAY_OF_WEEK_NAMES,
-} from "../../shared/types";
-import RecommendationCard from "./RecommendationCard";
+} from '../../shared/types'
+import RecommendationCard from './RecommendationCard'
 
 interface RecommendationListProps {
-  recommendations: RecommendedPlan[];
-  loading?: boolean;
-  onSelect: (recommendation: RecommendedPlan) => void;
-  generatedAt?: string;
-  totalCandidates?: number;
-  filtersApplied?: string[];
-  lastUsedRecommendationId?: string | null;
+  recommendations: RecommendedPlan[]
+  loading?: boolean
+  onSelect: (recommendation: RecommendedPlan) => void
+  generatedAt?: string
+  totalCandidates?: number
+  filtersApplied?: string[]
+  lastUsedRecommendationId?: string | null
 }
 
 export default function RecommendationList({
@@ -55,9 +51,7 @@ export default function RecommendationList({
   filtersApplied,
   lastUsedRecommendationId,
 }: RecommendationListProps) {
-  const [selectedForDetails, setSelectedForDetails] = useState<RecommendedPlan | null>(
-    null,
-  );
+  const [selectedForDetails, setSelectedForDetails] = useState<RecommendedPlan | null>(null)
 
   if (loading) {
     return (
@@ -65,7 +59,7 @@ export default function RecommendationList({
         <Spin size="large" />
         <p className="mt-4 text-gray-500">正在为您智能匹配最优方案...</p>
       </div>
-    );
+    )
   }
 
   if (!recommendations || recommendations.length === 0) {
@@ -81,11 +75,11 @@ export default function RecommendationList({
           </div>
         }
       />
-    );
+    )
   }
 
   const renderDetailsModal = () => {
-    if (!selectedForDetails) return null;
+    if (!selectedForDetails) return null
 
     const {
       projectNames,
@@ -102,68 +96,64 @@ export default function RecommendationList({
       conflicts,
       estimatedSemesterCredits,
       sources,
-    } = selectedForDetails;
+    } = selectedForDetails
 
     const timeConflictColumns = [
       {
-        title: "项目",
-        dataIndex: "projectName",
-        key: "projectName",
-        render: (text: string) => (
-          <span className="font-medium">{text}</span>
-        ),
+        title: '项目',
+        dataIndex: 'projectName',
+        key: 'projectName',
+        render: (text: string) => <span className="font-medium">{text}</span>,
       },
       {
-        title: "学期",
-        dataIndex: "semester",
-        key: "semester",
+        title: '学期',
+        dataIndex: 'semester',
+        key: 'semester',
         width: 80,
         render: (sem: number) => `第${sem}学期`,
       },
       {
-        title: "时间",
-        dataIndex: "timeSlot",
-        key: "timeSlot",
+        title: '时间',
+        dataIndex: 'timeSlot',
+        key: 'timeSlot',
         render: (slot: { dayOfWeek: number; startPeriod: number; endPeriod: number }) =>
           `${DAY_OF_WEEK_NAMES[slot.dayOfWeek]} 第${slot.startPeriod}-${slot.endPeriod}节`,
       },
       {
-        title: "冲突课程",
-        dataIndex: "conflictingCourses",
-        key: "conflictingCourses",
-        render: (courses: string[]) => courses.join(", "),
+        title: '冲突课程',
+        dataIndex: 'conflictingCourses',
+        key: 'conflictingCourses',
+        render: (courses: string[]) => courses.join(', '),
       },
-    ];
+    ]
 
     const creditOverloadColumns = [
       {
-        title: "学期",
-        dataIndex: "semester",
-        key: "semester",
+        title: '学期',
+        dataIndex: 'semester',
+        key: 'semester',
         width: 100,
         render: (sem: number) => `第${sem}学期`,
       },
       {
-        title: "总学分",
-        dataIndex: "totalCredits",
-        key: "totalCredits",
+        title: '总学分',
+        dataIndex: 'totalCredits',
+        key: 'totalCredits',
         width: 100,
       },
       {
-        title: "建议学分上限",
-        dataIndex: "recommendedMax",
-        key: "recommendedMax",
+        title: '建议学分上限',
+        dataIndex: 'recommendedMax',
+        key: 'recommendedMax',
         width: 120,
       },
       {
-        title: "超出学分",
-        dataIndex: "overloadCredits",
-        key: "overloadCredits",
-        render: (credits: number) => (
-          <Tag color="red">+{credits} 学分</Tag>
-        ),
+        title: '超出学分',
+        dataIndex: 'overloadCredits',
+        key: 'overloadCredits',
+        render: (credits: number) => <Tag color="red">+{credits} 学分</Tag>,
       },
-    ];
+    ]
 
     return (
       <Modal
@@ -179,8 +169,8 @@ export default function RecommendationList({
           <Button
             type="primary"
             onClick={() => {
-              onSelect(selectedForDetails);
-              setSelectedForDetails(null);
+              onSelect(selectedForDetails)
+              setSelectedForDetails(null)
             }}
             className="bg-gradient-to-r from-primary-600 to-primary-700 border-none"
           >
@@ -192,27 +182,22 @@ export default function RecommendationList({
         <Tabs
           items={[
             {
-              key: "overview",
-              label: "方案概览",
+              key: 'overview',
+              label: '方案概览',
               children: (
                 <div className="space-y-6">
-                  <Descriptions
-                    title="基本信息"
-                    bordered
-                    column={2}
-                    size="small"
-                  >
+                  <Descriptions title="基本信息" bordered column={2} size="small">
                     <Descriptions.Item label="项目组合" span={2}>
                       <Space wrap>
                         {projectNames.map((name, idx) => (
                           <Tag
                             key={idx}
                             color={
-                              projectTypes[idx] === "double_degree"
-                                ? "purple"
-                                : projectTypes[idx] === "minor"
-                                ? "blue"
-                                : "green"
+                              projectTypes[idx] === 'double_degree'
+                                ? 'purple'
+                                : projectTypes[idx] === 'minor'
+                                  ? 'blue'
+                                  : 'green'
                             }
                           >
                             {PROJECT_TYPE_NAMES[projectTypes[idx]]}: {name}
@@ -220,13 +205,9 @@ export default function RecommendationList({
                         ))}
                       </Space>
                     </Descriptions.Item>
-                    <Descriptions.Item label="总学分">
-                      {totalCredits} 学分
-                    </Descriptions.Item>
+                    <Descriptions.Item label="总学分">{totalCredits} 学分</Descriptions.Item>
                     <Descriptions.Item label="额外学分">
-                      <span className="text-blue-600 font-medium">
-                        {additionalCredits} 学分
-                      </span>
+                      <span className="text-blue-600 font-medium">{additionalCredits} 学分</span>
                     </Descriptions.Item>
                     <Descriptions.Item label="预计完成学期">
                       <span className="text-green-600 font-medium">
@@ -265,13 +246,11 @@ export default function RecommendationList({
                               className="bg-gradient-to-t from-primary-500 to-blue-400 rounded-t transition-all hover:from-primary-600 hover:to-blue-500"
                               style={{
                                 height: `${Math.min((credits / 25) * 100, 100)}%`,
-                                minHeight: "4px",
+                                minHeight: '4px',
                               }}
                               title={`第${semester}学期: ${credits}学分`}
                             />
-                            <p className="text-xs text-gray-500 mt-1">
-                              {semester}
-                            </p>
+                            <p className="text-xs text-gray-500 mt-1">{semester}</p>
                           </div>
                         ))}
                     </div>
@@ -284,14 +263,8 @@ export default function RecommendationList({
                     <h4 className="font-medium mb-3">推荐理由</h4>
                     <div className="space-y-2">
                       {reasons.map((reason, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-start gap-2 text-sm"
-                        >
-                          <CheckCircle
-                            size={16}
-                            className="text-green-500 mt-0.5 flex-shrink-0"
-                          />
+                        <div key={idx} className="flex items-start gap-2 text-sm">
+                          <CheckCircle size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
                           <span>{reason}</span>
                         </div>
                       ))}
@@ -304,9 +277,7 @@ export default function RecommendationList({
                       <div>
                         <div className="flex justify-between text-sm mb-1">
                           <span>学分负担</span>
-                          <span className="font-medium">
-                            {score.creditScore}分
-                          </span>
+                          <span className="font-medium">{score.creditScore}分</span>
                         </div>
                         <Progress
                           percent={score.creditScore}
@@ -318,9 +289,7 @@ export default function RecommendationList({
                       <div>
                         <div className="flex justify-between text-sm mb-1">
                           <span>冲突情况</span>
-                          <span className="font-medium">
-                            {score.conflictScore}分
-                          </span>
+                          <span className="font-medium">{score.conflictScore}分</span>
                         </div>
                         <Progress
                           percent={score.conflictScore}
@@ -332,9 +301,7 @@ export default function RecommendationList({
                       <div>
                         <div className="flex justify-between text-sm mb-1">
                           <span>兴趣匹配</span>
-                          <span className="font-medium">
-                            {score.interestScore}分
-                          </span>
+                          <span className="font-medium">{score.interestScore}分</span>
                         </div>
                         <Progress
                           percent={score.interestScore}
@@ -346,9 +313,7 @@ export default function RecommendationList({
                       <div>
                         <div className="flex justify-between text-sm mb-1">
                           <span>导师偏好</span>
-                          <span className="font-medium">
-                            {score.advisorPreferenceScore}分
-                          </span>
+                          <span className="font-medium">{score.advisorPreferenceScore}分</span>
                         </div>
                         <Progress
                           percent={score.advisorPreferenceScore}
@@ -360,9 +325,7 @@ export default function RecommendationList({
                       <div>
                         <div className="flex justify-between text-sm mb-1">
                           <span>时间分布</span>
-                          <span className="font-medium">
-                            {score.timeDistributionScore}分
-                          </span>
+                          <span className="font-medium">{score.timeDistributionScore}分</span>
                         </div>
                         <Progress
                           percent={score.timeDistributionScore}
@@ -377,7 +340,7 @@ export default function RecommendationList({
               ),
             },
             {
-              key: "conflicts",
+              key: 'conflicts',
               label: (
                 <span className="flex items-center gap-1">
                   <AlertTriangle size={14} />
@@ -391,19 +354,11 @@ export default function RecommendationList({
               ),
               children: (
                 <div className="space-y-4">
-                  {conflicts.timeConflicts.length === 0 &&
-                  conflicts.creditOverload.length === 0 ? (
+                  {conflicts.timeConflicts.length === 0 && conflicts.creditOverload.length === 0 ? (
                     <div className="text-center py-8">
-                      <CheckCircle
-                        size={48}
-                        className="mx-auto text-green-500 mb-2"
-                      />
-                      <p className="text-green-600 font-medium">
-                        无时间冲突和学分超载
-                      </p>
-                      <p className="text-gray-400 text-sm">
-                        该方案课程安排非常合理
-                      </p>
+                      <CheckCircle size={48} className="mx-auto text-green-500 mb-2" />
+                      <p className="text-green-600 font-medium">无时间冲突和学分超载</p>
+                      <p className="text-gray-400 text-sm">该方案课程安排非常合理</p>
                     </div>
                   ) : (
                     <>
@@ -417,9 +372,7 @@ export default function RecommendationList({
                             className="mb-3"
                           />
                           <Table
-                            dataSource={
-                              conflicts.timeConflicts as unknown as TimeConflict[]
-                            }
+                            dataSource={conflicts.timeConflicts as unknown as TimeConflict[]}
                             columns={timeConflictColumns}
                             rowKey="projectId"
                             size="small"
@@ -438,9 +391,7 @@ export default function RecommendationList({
                             className="mb-3"
                           />
                           <Table
-                            dataSource={
-                              conflicts.creditOverload as unknown as CreditOverload[]
-                            }
+                            dataSource={conflicts.creditOverload as unknown as CreditOverload[]}
                             columns={creditOverloadColumns}
                             rowKey="semester"
                             size="small"
@@ -456,8 +407,8 @@ export default function RecommendationList({
           ]}
         />
       </Modal>
-    );
-  };
+    )
+  }
 
   return (
     <div>
@@ -466,18 +417,15 @@ export default function RecommendationList({
           <div className="flex items-center gap-4">
             {totalCandidates && (
               <span>
-                从 <span className="font-medium text-primary-600">{totalCandidates}</span> 个候选方案中筛选
+                从 <span className="font-medium text-primary-600">{totalCandidates}</span>{' '}
+                个候选方案中筛选
               </span>
             )}
             {filtersApplied && filtersApplied.length > 0 && (
-              <span>
-                已应用 {filtersApplied.length} 个筛选条件
-              </span>
+              <span>已应用 {filtersApplied.length} 个筛选条件</span>
             )}
           </div>
-          {generatedAt && (
-            <span>生成于 {new Date(generatedAt).toLocaleString()}</span>
-          )}
+          {generatedAt && <span>生成于 {new Date(generatedAt).toLocaleString()}</span>}
         </div>
       )}
 
@@ -506,5 +454,5 @@ export default function RecommendationList({
 
       {renderDetailsModal()}
     </div>
-  );
+  )
 }

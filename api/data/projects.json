@@ -7,10 +7,7 @@
     "totalCredits": 60,
     "enrolledCount": 156,
     "description": "培养具有计算机背景的复合型金融人才，掌握经济金融理论与量化分析能力",
-    "conflictingCourses": [
-      "C7",
-      "C9"
-    ],
+    "conflictingCourses": ["C7", "C9"],
     "requiredCourses": [
       {
         "id": "C7",
@@ -116,9 +113,7 @@
     "totalCredits": 30,
     "enrolledCount": 234,
     "description": "掌握AI核心技术，包括机器学习、深度学习、计算机视觉等方向",
-    "conflictingCourses": [
-      "C11"
-    ],
+    "conflictingCourses": ["C11"],
     "requiredCourses": [
       {
         "id": "C10",

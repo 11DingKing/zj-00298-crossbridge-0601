@@ -1,9 +1,9 @@
-import { Button, Result } from 'antd';
-import { useNavigate } from 'react-router-dom';
-import { Home } from 'lucide-react';
+import { Button, Result } from 'antd'
+import { useNavigate } from 'react-router-dom'
+import { Home } from 'lucide-react'
 
 export default function NotFound() {
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-accent-50">
@@ -15,11 +15,7 @@ export default function NotFound() {
               404
             </span>
           }
-          subTitle={
-            <span className="text-gray-600 text-lg">
-              抱歉，您访问的页面不存在
-            </span>
-          }
+          subTitle={<span className="text-gray-600 text-lg">抱歉，您访问的页面不存在</span>}
           extra={
             <Button
               type="primary"
@@ -34,5 +30,5 @@ export default function NotFound() {
         />
       </div>
     </div>
-  );
+  )
 }

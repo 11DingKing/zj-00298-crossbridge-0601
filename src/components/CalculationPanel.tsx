@@ -1,4 +1,4 @@
-import { Card, Progress, Alert, Divider } from 'antd';
+import { Card, Progress, Alert, Divider } from 'antd'
 import {
   Calculator,
   AlertTriangle,
@@ -6,18 +6,22 @@ import {
   XCircle,
   CheckCircle2,
   TrendingUp,
-  BookX
-} from 'lucide-react';
-import type { PlanCalculationResponse, StudentMajorInfo } from '../../shared/types';
-import { DAY_OF_WEEK_NAMES } from '../../shared/types';
+  BookX,
+} from 'lucide-react'
+import type { PlanCalculationResponse, StudentMajorInfo } from '../../shared/types'
+import { DAY_OF_WEEK_NAMES } from '../../shared/types'
 
 interface CalculationPanelProps {
-  calculation: PlanCalculationResponse | null;
-  majorInfo: StudentMajorInfo | null;
-  selectedCount: number;
+  calculation: PlanCalculationResponse | null
+  majorInfo: StudentMajorInfo | null
+  selectedCount: number
 }
 
-export default function CalculationPanel({ calculation, majorInfo, selectedCount }: CalculationPanelProps) {
+export default function CalculationPanel({
+  calculation,
+  majorInfo,
+  selectedCount,
+}: CalculationPanelProps) {
   if (!calculation || !majorInfo) {
     return (
       <Card className="glass-card border-0 h-full">
@@ -31,13 +35,13 @@ export default function CalculationPanel({ calculation, majorInfo, selectedCount
           </p>
         </div>
       </Card>
-    );
+    )
   }
 
-  const { totalCredits, conflicts, estimatedSemesterCredits } = calculation;
-  const remainingCredits = totalCredits - majorInfo.completedCredits;
-  const maxSemesterCredits = Math.max(...Object.values(estimatedSemesterCredits), 0);
-  const creditProgress = (totalCredits / (majorInfo.totalRequiredCredits + 100)) * 100;
+  const { totalCredits, conflicts, estimatedSemesterCredits } = calculation
+  const remainingCredits = totalCredits - majorInfo.completedCredits
+  const maxSemesterCredits = Math.max(...Object.values(estimatedSemesterCredits), 0)
+  const creditProgress = (totalCredits / (majorInfo.totalRequiredCredits + 100)) * 100
 
   return (
     <Card className="glass-card border-0 sticky top-24">
@@ -81,16 +85,22 @@ export default function CalculationPanel({ calculation, majorInfo, selectedCount
             {Object.entries(estimatedSemesterCredits)
               .sort(([a], [b]) => parseInt(a) - parseInt(b))
               .map(([semester, credits]) => {
-                const isOverload = credits > majorInfo.maxCreditsPerSemester;
-                const percentage = (credits / majorInfo.maxCreditsPerSemester) * 100;
-                
+                const isOverload = credits > majorInfo.maxCreditsPerSemester
+                const percentage = (credits / majorInfo.maxCreditsPerSemester) * 100
+
                 return (
                   <div key={semester} className={isOverload ? 'animate-pulse' : ''}>
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-sm text-gray-600">第{semester}学期</span>
-                      <span className={`text-sm font-bold ${isOverload ? 'text-danger-600' : 'text-gray-700'}`}>
+                      <span
+                        className={`text-sm font-bold ${isOverload ? 'text-danger-600' : 'text-gray-700'}`}
+                      >
                         {credits}/{majorInfo.maxCreditsPerSemester} 学分
-                        {isOverload && <span className="ml-1">(+{credits - majorInfo.maxCreditsPerSemester})</span>}
+                        {isOverload && (
+                          <span className="ml-1">
+                            (+{credits - majorInfo.maxCreditsPerSemester})
+                          </span>
+                        )}
                       </span>
                     </div>
                     <Progress
@@ -100,7 +110,7 @@ export default function CalculationPanel({ calculation, majorInfo, selectedCount
                       strokeWidth={8}
                     />
                   </div>
-                );
+                )
               })}
           </div>
         </div>
@@ -124,8 +134,8 @@ export default function CalculationPanel({ calculation, majorInfo, selectedCount
                   <ul className="text-sm space-y-1 mt-1">
                     {conflicts.creditOverload.map((overload, idx) => (
                       <li key={idx} className="flex items-center gap-2">
-                        <Clock size={14} />
-                        第{overload.semester}学期：计划{overload.plannedCredits}学分，超出上限{overload.exceededBy}学分
+                        <Clock size={14} />第{overload.semester}学期：计划{overload.plannedCredits}
+                        学分，超出上限{overload.exceededBy}学分
                       </li>
                     ))}
                   </ul>
@@ -145,7 +155,8 @@ export default function CalculationPanel({ calculation, majorInfo, selectedCount
                     {conflicts.timeConflicts.map((conflict, idx) => (
                       <li key={idx} className="p-2 bg-amber-50 rounded">
                         <p className="font-medium text-amber-800">
-                          第{conflict.semester}学期 · {DAY_OF_WEEK_NAMES[conflict.dayOfWeek]} {conflict.timeSlot}
+                          第{conflict.semester}学期 · {DAY_OF_WEEK_NAMES[conflict.dayOfWeek]}{' '}
+                          {conflict.timeSlot}
                         </p>
                         <p className="text-amber-700 mt-1">
                           {conflict.course1.name} 与 {conflict.course2.name} 冲突
@@ -191,5 +202,5 @@ export default function CalculationPanel({ calculation, majorInfo, selectedCount
         )}
       </div>
     </Card>
-  );
+  )
 }

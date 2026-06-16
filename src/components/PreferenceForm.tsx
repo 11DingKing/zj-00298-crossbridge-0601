@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect } from 'react'
 import {
   Card,
   Form,
@@ -12,7 +12,7 @@ import {
   Col,
   InputNumber,
   message,
-} from "antd";
+} from 'antd'
 import {
   Sparkles,
   Save,
@@ -25,28 +25,21 @@ import {
   Rocket,
   GraduationCap,
   Factory,
-} from "lucide-react";
-import type {
-  InterestDirection,
-  ProjectType,
-  StudentPreference,
-} from "../../shared/types";
-import {
-  INTEREST_DIRECTION_NAMES,
-  PROJECT_TYPE_NAMES,
-} from "../../shared/types";
-import { useStore } from "../store/useStore";
+} from 'lucide-react'
+import type { InterestDirection, ProjectType, StudentPreference } from '../../shared/types'
+import { INTEREST_DIRECTION_NAMES, PROJECT_TYPE_NAMES } from '../../shared/types'
+import { useStore } from '../store/useStore'
 
 interface PreferenceFormProps {
-  onGenerate: (preferences: Omit<StudentPreference, "studentId" | "updatedAt">) => void;
-  loading?: boolean;
+  onGenerate: (preferences: Omit<StudentPreference, 'studentId' | 'updatedAt'>) => void
+  loading?: boolean
 }
 
 interface FormValues {
-  interests: InterestDirection[];
-  maxAdditionalCredits: number;
-  preferredProjectTypes: ProjectType[];
-  avoidWeekends: boolean;
+  interests: InterestDirection[]
+  maxAdditionalCredits: number
+  preferredProjectTypes: ProjectType[]
+  avoidWeekends: boolean
 }
 
 const interestIcons: Record<InterestDirection, React.ReactNode> = {
@@ -58,21 +51,17 @@ const interestIcons: Record<InterestDirection, React.ReactNode> = {
   entrepreneurship: <Rocket size={18} />,
   academia: <GraduationCap size={18} />,
   industry: <Factory size={18} />,
-};
+}
 
-export default function PreferenceForm({
-  onGenerate,
-  loading,
-}: PreferenceFormProps) {
-  const [form] = Form.useForm<FormValues>();
-  const { studentPreferences, loadStudentPreferences, updateStudentPreferences } =
-    useStore();
+export default function PreferenceForm({ onGenerate, loading }: PreferenceFormProps) {
+  const [form] = Form.useForm<FormValues>()
+  const { studentPreferences, loadStudentPreferences, updateStudentPreferences } = useStore()
 
-  const [hasChanges, setHasChanges] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false)
 
   useEffect(() => {
-    loadStudentPreferences();
-  }, [loadStudentPreferences]);
+    loadStudentPreferences()
+  }, [loadStudentPreferences])
 
   useEffect(() => {
     if (studentPreferences) {
@@ -80,42 +69,42 @@ export default function PreferenceForm({
         interests: studentPreferences.interests || [],
         maxAdditionalCredits: studentPreferences.maxAdditionalCredits || 60,
         preferredProjectTypes: studentPreferences.preferredProjectTypes || [
-          "double_degree",
-          "minor",
-          "micro_major",
+          'double_degree',
+          'minor',
+          'micro_major',
         ],
         avoidWeekends: studentPreferences.avoidWeekends || false,
-      });
+      })
     }
-  }, [studentPreferences, form]);
+  }, [studentPreferences, form])
 
   const handleValuesChange = () => {
-    setHasChanges(true);
-  };
+    setHasChanges(true)
+  }
 
   const handleSave = async (values: FormValues) => {
-    const success = await updateStudentPreferences(values);
+    const success = await updateStudentPreferences(values)
     if (success) {
-      message.success("偏好已保存");
-      setHasChanges(false);
+      message.success('偏好已保存')
+      setHasChanges(false)
     }
-  };
+  }
 
   const handleGenerate = async (values: FormValues) => {
     if (values.interests.length === 0) {
-      message.warning("请至少选择一个兴趣方向");
-      return;
+      message.warning('请至少选择一个兴趣方向')
+      return
     }
 
-    await updateStudentPreferences(values);
-    onGenerate(values);
-    setHasChanges(false);
-  };
+    await updateStudentPreferences(values)
+    onGenerate(values)
+    setHasChanges(false)
+  }
 
   const handleReset = () => {
-    form.resetFields();
-    setHasChanges(false);
-  };
+    form.resetFields()
+    setHasChanges(false)
+  }
 
   const interestOptions = (Object.keys(INTEREST_DIRECTION_NAMES) as InterestDirection[]).map(
     (interest) => ({
@@ -127,14 +116,12 @@ export default function PreferenceForm({
       ),
       value: interest,
     }),
-  );
+  )
 
-  const projectTypeOptions = (Object.keys(PROJECT_TYPE_NAMES) as ProjectType[]).map(
-    (type) => ({
-      label: PROJECT_TYPE_NAMES[type],
-      value: type,
-    }),
-  );
+  const projectTypeOptions = (Object.keys(PROJECT_TYPE_NAMES) as ProjectType[]).map((type) => ({
+    label: PROJECT_TYPE_NAMES[type],
+    value: type,
+  }))
 
   return (
     <Card
@@ -160,7 +147,7 @@ export default function PreferenceForm({
         onValuesChange={handleValuesChange}
         initialValues={{
           maxAdditionalCredits: 60,
-          preferredProjectTypes: ["double_degree", "minor", "micro_major"],
+          preferredProjectTypes: ['double_degree', 'minor', 'micro_major'],
           avoidWeekends: false,
         }}
       >
@@ -171,7 +158,7 @@ export default function PreferenceForm({
               兴趣方向 <span className="text-red-500">*</span>
             </span>
           }
-          rules={[{ required: true, message: "请选择兴趣方向" }]}
+          rules={[{ required: true, message: '请选择兴趣方向' }]}
         >
           <Checkbox.Group className="w-full">
             <Row gutter={[8, 8]}>
@@ -188,11 +175,7 @@ export default function PreferenceForm({
 
         <Form.Item
           name="maxAdditionalCredits"
-          label={
-            <span className="font-medium text-gray-700">
-              可承受的额外学分数
-            </span>
-          }
+          label={<span className="font-medium text-gray-700">可承受的额外学分数</span>}
         >
           <div className="flex items-center gap-4">
             <Slider
@@ -201,51 +184,37 @@ export default function PreferenceForm({
               step={5}
               className="flex-1"
               marks={{
-                20: "20",
-                40: "40",
-                60: "60",
-                80: "80",
-                100: "100",
+                20: '20',
+                40: '40',
+                60: '60',
+                80: '80',
+                100: '100',
               }}
             />
             <Form.Item name="maxAdditionalCredits" noStyle>
-              <InputNumber
-                min={10}
-                max={100}
-                step={5}
-                style={{ width: 80 }}
-                addonAfter="学分"
-              />
+              <InputNumber min={10} max={100} step={5} style={{ width: 80 }} addonAfter="学分" />
             </Form.Item>
           </div>
         </Form.Item>
 
         <Form.Item
           name="preferredProjectTypes"
-          label={
-            <span className="font-medium text-gray-700">偏好的项目类型</span>
-          }
+          label={<span className="font-medium text-gray-700">偏好的项目类型</span>}
         >
           <Checkbox.Group options={projectTypeOptions} />
         </Form.Item>
 
         <Form.Item
           name="avoidWeekends"
-          label={
-            <span className="font-medium text-gray-700">避开周末课程</span>
-          }
+          label={<span className="font-medium text-gray-700">避开周末课程</span>}
           valuePropName="checked"
         >
           <Switch />
         </Form.Item>
 
         <Form.Item className="mb-0">
-          <Space className="w-full" style={{ justifyContent: "flex-end" }}>
-            <Button
-              icon={<RotateCcw size={16} />}
-              onClick={handleReset}
-              disabled={loading}
-            >
+          <Space className="w-full" style={{ justifyContent: 'flex-end' }}>
+            <Button icon={<RotateCcw size={16} />} onClick={handleReset} disabled={loading}>
               重置
             </Button>
             <Button
@@ -268,5 +237,5 @@ export default function PreferenceForm({
         </Form.Item>
       </Form>
     </Card>
-  );
+  )
 }

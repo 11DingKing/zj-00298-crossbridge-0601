@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: crossbridge-planner-dev
+    ports:
+      - '5173:5173'
+      - '3002:3002'
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - PORT=3002
+      - VITE_HOST=0.0.0.0
+    command: npm run dev
+    tty: true
+    stdin_open: true
+
+  app:
+    build:
+      context: .
+    container_name: crossbridge-planner
+    ports:
+      - '3002:3002'
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+    restart: unless-stopped
